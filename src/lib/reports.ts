@@ -1,0 +1,30 @@
+import { z } from "zod";
+
+export const reportSubmissionSchema = z
+  .object({
+    categoryId: z.enum([
+      "aspirasi",
+      "akademik",
+      "layanan",
+      "kekerasan",
+      "lainnya",
+    ]),
+    title: z.string().trim().min(5).max(100),
+    details: z.string().trim().min(20).max(3000),
+    turnstileToken: z.string().min(1).max(2048),
+  })
+  .strict();
+
+export const reportStatusSchema = z
+  .object({
+    status: z.enum(["baru", "ditinjau", "ditindaklanjuti", "selesai"]),
+    note: z.string().trim().max(4000).optional(),
+  })
+  .strict();
+
+export const adminInviteSchema = z
+  .object({
+    name: z.string().trim().min(2).max(100),
+    email: z.email().max(254),
+  })
+  .strict();
