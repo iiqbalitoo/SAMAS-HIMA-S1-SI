@@ -1,0 +1,123 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { env } from "cloudflare:workers";
+import { createAuth } from "../../lib/auth";
+import type { AppEnv, AuthenticatedUser } from "../../lib/types";
+
+export const prerender = false;
+
+const appEnv = env as AppEnv;
+const session = await createAuth(appEnv).api.getSession({
+  headers: Astro.request.headers,
+});
+if (!session || !["admin", "superadmin"].includes(session.user.role ?? "")) {
+  return Astro.redirect("/admin/login");
+}
+if (!session.user.twoFactorEnabled) return Astro.redirect("/admin/mfa");
+
+const [total, newReports, inProgress, completed, recent] = await Promise.all([
+  appEnv.DB.prepare("SELECT COUNT(*) AS count FROM reports").first<{ count: number }>(),
+  appEnv.DB.prepare("SELECT COUNT(*) AS count FROM reports WHERE status = 'baru'").first<{ count: number }>(),
+  appEnv.DB.prepare(
+    "SELECT COUNT(*) AS count FROM reports WHERE status IN ('ditinjau', 'ditindaklanjuti')",
+  ).first<{ count: number }>(),
+  appEnv.DB.prepare("SELECT COUNT(*) AS count FROM reports WHERE status = 'selesai'").first<{ count: number }>(),
+  appEnv.DB.prepare(
+    `SELECT r.id, r.category_id, c.label AS category, r.title, r.status, r.created_at
+     FROM reports r JOIN report_categories c ON c.id = r.category_id
+     ORDER BY r.created_at DESC LIMIT 25`,
+  ).all<{
+    id: string;
+    category: string;
+    title: string;
+    status: string;
+    created_at: string;
+  }>(),
+]);
+
+const user: AuthenticatedUser = {
+  id: session.user.id,
+  name: session.user.name,
+  email: session.user.email,
+  role: session.user.role,
+  twoFactorEnabled: session.user.twoFactorEnabled,
+};
+const statusLabels: Record<string, string> = {
+  baru: "Baru",
+  ditinjau: "Ditinjau",
+  ditindaklanjuti: "Ditindaklanjuti",
+  selesai: "Selesai",
+};
+---
+
+<AdminLayout title="Dashboard laporan" user={user}>
+  <div class="admin-topline">
+    <div>
+      <h1>Dashboard pelaporan</h1>
+      <p>Kelola laporan masuk tanpa mengakses identitas pelapor.</p>
+    </div>
+    <div class="admin-user">
+      <strong>{user.name}</strong>
+      {user.email} · {user.role === "superadmin" ? "Superadmin" : "Admin"}
+    </div>
+  </div>
+
+  <section class="admin-cards" aria-label="Ringkasan laporan">
+    <article class="admin-stat"><span>Total laporan</span><strong>{total?.count ?? 0}</strong></article>
+    <article class="admin-stat"><span>Baru</span><strong>{newReports?.count ?? 0}</strong></article>
+    <article class="admin-stat"><span>Dalam proses</span><strong>{inProgress?.count ?? 0}</strong></article>
+    <article class="admin-stat"><span>Selesai</span><strong>{completed?.count ?? 0}</strong></article>
+  </section>
+
+  <section class="admin-panel">
+    <div class="admin-panel-heading">
+      <h2>Antrean laporan</h2>
+      <button class="admin-button admin-button-secondary" id="notifications-toggle" type="button">
+        Notifikasi <span id="notification-count" class="admin-badge">Buka</span>
+      </button>
+    </div>
+    <div class="admin-panel-body">
+      <div class="admin-toolbar">
+        <select class="admin-select" id="report-status-filter" aria-label="Filter status">
+          <option value="">Semua status</option>
+          <option value="baru">Baru</option>
+          <option value="ditinjau">Ditinjau</option>
+          <option value="ditindaklanjuti">Ditindaklanjuti</option>
+          <option value="selesai">Selesai</option>
+        </select>
+        <input class="admin-control admin-search" id="report-search" type="search" maxlength="100" placeholder="Cari judul atau kode laporan" aria-label="Cari laporan" />
+      </div>
+      <p class="admin-message" id="reports-message" role="status" aria-live="polite"></p>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Laporan</th><th>Topik</th><th>Status</th><th>Diterima</th></tr>
+        </thead>
+        <tbody id="report-table-body">
+          {recent.results.length === 0 ? (
+            <tr><td class="admin-empty" colspan="4">Belum ada laporan.</td></tr>
+          ) : recent.results.map((report) => (
+            <tr>
+              <td><a href={`/admin/reports/${report.id}`}>{report.title}</a><br /><small>{report.id}</small></td>
+              <td>{report.category}</td>
+              <td><span class="admin-badge" data-status={report.status}>{statusLabels[report.status] ?? report.status}</span></td>
+              <td>{new Date(report.created_at).toLocaleString("id-ID")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="admin-panel" id="notifications-panel" hidden>
+    <div class="admin-panel-heading"><h2>Notifikasi akun</h2></div>
+    <div class="admin-panel-body">
+      <ul class="admin-note-list" id="notifications-list"></ul>
+      <p class="admin-message" id="notifications-message" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <script>
+    import "../../scripts/admin-dashboard";
+  </script>
+</AdminLayout>

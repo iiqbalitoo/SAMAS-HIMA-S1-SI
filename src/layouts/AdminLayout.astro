@@ -1,0 +1,47 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import "../styles/admin.css";
+import type { AuthenticatedUser } from "../lib/types";
+
+interface Props {
+  title: string;
+  user: AuthenticatedUser;
+  active?: "dashboard" | "settings";
+}
+
+const { title, user, active = "dashboard" } = Astro.props;
+const isSuperadmin = user.role === "superadmin";
+---
+
+<BaseLayout title={`${title} — HIMA SI`} noindex>
+  <div class="admin-shell">
+    <header class="admin-header">
+      <div class="container admin-header-inner">
+        <a class="brand" href="/admin" aria-label="HIMA SI, dashboard admin">
+          <span class="brand-mark" aria-hidden="true">H</span>
+          <span class="brand-copy">
+            <strong>HIMA SI</strong>
+            <small>PORTAL PELAPORAN</small>
+          </span>
+        </a>
+        <nav class="admin-nav" aria-label="Navigasi dashboard">
+          <a href="/admin" aria-current={active === "dashboard" ? "page" : undefined}>Laporan</a>
+          {isSuperadmin && (
+            <a href="/admin/settings" aria-current={active === "settings" ? "page" : undefined}>
+              Pengelolaan
+            </a>
+          )}
+          <a href="/" rel="noreferrer">Portal publik</a>
+          <button type="button" id="admin-logout">Keluar</button>
+        </nav>
+      </div>
+    </header>
+    <main class="admin-main">
+      <slot />
+      <footer class="admin-footer">Akses tercatat untuk keamanan dan akuntabilitas.</footer>
+    </main>
+  </div>
+  <script>
+    import "../scripts/admin-shell";
+  </script>
+</BaseLayout>
