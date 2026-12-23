@@ -1,19 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="blue" x1="20" x2="108" y1="14" y2="114" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#0757b4"/>
+    <linearGradient id="scales" x1="28" x2="100" y1="42" y2="92" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2457f5"/>
       <stop offset="1" stop-color="#42b6ed"/>
     </linearGradient>
-    <linearGradient id="scales" x1="28" x2="100" y1="42" y2="92" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fff"/>
-      <stop offset="1" stop-color="#c9efff"/>
-    </linearGradient>
   </defs>
-  <circle cx="64" cy="64" r="62" fill="url(#blue)"/>
-  <circle cx="64" cy="25" r="8" fill="#fff"/>
+  <circle cx="64" cy="25" r="8" fill="#2457f5"/>
   <path d="M64 36v54" stroke="url(#scales)" stroke-linecap="round" stroke-width="7"/>
-  <path d="M28 46h72" stroke="#fff" stroke-linecap="round" stroke-width="6"/>
-  <path d="m34 47-12 25m12-25 12 25m48-25L82 72m12-25 12 25" stroke="#dff6ff" stroke-linecap="round" stroke-width="3.5"/>
+  <path d="M28 46h72" stroke="#2457f5" stroke-linecap="round" stroke-width="6"/>
+  <path d="m34 47-12 25m12-25 12 25m48-25L82 72m12-25 12 25" stroke="#42b6ed" stroke-linecap="round" stroke-width="3.5"/>
   <path d="M17 73h34c-2.2 9.8-8.6 15-17 15s-14.8-5.2-17-15Zm60 0h34c-2.2 9.8-8.6 15-17 15s-14.8-5.2-17-15Z" fill="url(#scales)"/>
-  <path d="M47 93h34v6H47zm-7 9h48v7H40zm-8 10h64v7H32z" fill="#fff"/>
+  <path d="M47 93h34v6H47zm-7 9h48v7H40zm-8 10h64v7H32z" fill="#2457f5"/>
 </svg>
