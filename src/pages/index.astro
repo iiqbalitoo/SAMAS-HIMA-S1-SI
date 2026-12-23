@@ -1,0 +1,260 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { env } from "cloudflare:workers";
+import type { AppEnv } from "../lib/types";
+
+const reportTypes = [
+  { id: "aspirasi", label: "Aspirasi dan saran" },
+  { id: "akademik", label: "Kendala akademik" },
+  { id: "layanan", label: "Pelayanan atau kegiatan HIMA SI" },
+  { id: "kekerasan", label: "Perundungan atau kekerasan" },
+  { id: "lainnya", label: "Lainnya" }
+];
+
+export const prerender = false;
+
+const appEnv = env as AppEnv;
+const adminCount = await appEnv.DB.prepare(
+  `SELECT COUNT(*) AS count FROM "user"
+   WHERE role IN ('admin', 'superadmin')
+     AND COALESCE(banned, 0) = 0
+     AND COALESCE(twoFactorEnabled, 0) = 1`
+).first<{ count: number }>();
+const formReady = Boolean(
+  appEnv.TURNSTILE_SITE_KEY &&
+  appEnv.TURNSTILE_SECRET_KEY &&
+  appEnv.RESEND_API_KEY &&
+  appEnv.RESEND_FROM &&
+  (adminCount?.count ?? 0) > 0
+);
+
+const topicCards = [
+  {
+    title: "Aspirasi & saran",
+    description: "Ide, masukan, atau usulan untuk lingkungan mahasiswa.",
+    icon: "idea"
+  },
+  {
+    title: "Kendala akademik",
+    description: "Hambatan belajar atau kebutuhan dukungan akademik.",
+    icon: "academic"
+  },
+  {
+    title: "Kegiatan & layanan",
+    description: "Masukan tentang kegiatan atau pelayanan HIMA SI.",
+    icon: "service"
+  },
+  {
+    title: "Hal lainnya",
+    description: "Topik lain yang ingin disampaikan kepada himpunan.",
+    icon: "other"
+  }
+];
+---
+
+<BaseLayout
+  title="Pelaporan HIMA SI"
+  description="Portal pratinjau untuk aspirasi dan pelaporan mahasiswa S1 Sistem Informasi."
+>
+  <a class="skip-link" href="#utama">Lewati ke konten utama</a>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Navigasi utama">
+      <a class="brand" href="#beranda" aria-label="HIMA SI, beranda">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span class="brand-copy">
+          <strong>HIMA SI</strong>
+          <small>S1 SISTEM INFORMASI</small>
+        </span>
+      </a>
+      <div class="nav-links">
+        <a href="#topik">Topik laporan</a>
+        <a href="#privasi">Privasi</a>
+      </div>
+      <a class="button button-primary nav-cta" href="#form">Buka formulir <span aria-hidden="true">↘</span></a>
+    </nav>
+  </header>
+
+  <main id="utama">
+    <section class="intro" id="beranda">
+      <div class="container">
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> PORTAL ASPIRASI & PELAPORAN</p>
+        <div class="intro-grid">
+          <div class="intro-copy">
+            <h1>Ruang untuk<br /><span>menyampaikan.</span></h1>
+            <p>
+              Sampaikan aspirasi, kendala, atau laporan kepada Himpunan Mahasiswa
+              S1 Sistem Informasi.
+            </p>
+          </div>
+          <aside class="status-card" aria-label="Status portal">
+            <div class="status-top">
+              <span class="status-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 10 4-1.7 7-5.6 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <div>
+                  <span class="status-label">STATUS KANAL</span>
+                  <h2>{formReady ? "Kanal terbuka" : "Menunggu konfigurasi"}</h2>
+              </div>
+            </div>
+            <p>
+                {formReady
+                  ? "Laporan dikirim secara anonim dan hanya dapat dibaca admin yang berwenang."
+                  : "Pengiriman dibuka setelah keamanan, admin, dan notifikasi email selesai dikonfigurasi."}
+            </p>
+            <a class="status-link" href="#privasi">Pelajari status privasi <span aria-hidden="true">→</span></a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-section" aria-label="Formulir dan informasi pelaporan">
+      <div class="container workspace-grid">
+        <section class="form-card" id="form" aria-labelledby="form-title">
+          <header class="card-heading">
+            <div>
+              <p class="eyebrow-small">FORMULIR</p>
+              <h2 id="form-title">Buat laporan</h2>
+              <p class="card-subtitle">Kolom bertanda <span aria-hidden="true">*</span> wajib diisi saat kanal dibuka.</p>
+            </div>
+            <span class:list={["preview-badge", { "preview-badge-active": formReady }]}>
+              <span aria-hidden="true"></span> {formReady ? "Aktif" : "Belum aktif"}
+            </span>
+          </header>
+
+          <div class="alert" role="status" id="form-notice" aria-live="polite">
+            <span class="alert-icon" aria-hidden="true">i</span>
+            <p>
+              {formReady
+                ? "Jangan sertakan nama, nomor kontak, kata sandi, OTP, atau data pribadi yang tidak diperlukan."
+                : "Formulir akan aktif setelah pengelola menyiapkan Turnstile, Resend, dan akun admin dengan MFA."}
+            </p>
+          </div>
+
+          <form id="report-form" aria-describedby="form-notice" data-sitekey={appEnv.TURNSTILE_SITE_KEY ?? ""}>
+            <fieldset disabled={!formReady}>
+              <label for="report-type">Topik laporan <span aria-hidden="true">*</span></label>
+              <select id="report-type" name="categoryId" required>
+                <option value="" selected>Pilih topik laporan</option>
+                {reportTypes.map((type) => <option value={type.id}>{type.label}</option>)}
+              </select>
+
+              <label for="report-summary">Ringkasan <span aria-hidden="true">*</span></label>
+              <input
+                id="report-summary"
+                name="title"
+                type="text"
+                maxlength="100"
+                placeholder="Tulis inti laporan dalam satu kalimat"
+                required
+              />
+
+              <label for="report-detail">Detail laporan <span aria-hidden="true">*</span></label>
+              <textarea
+                id="report-detail"
+                name="details"
+                rows="5"
+                maxlength="3000"
+                placeholder="Jelaskan situasinya dan informasi yang relevan."
+                required
+                aria-describedby="detail-hint"
+              ></textarea>
+              <p class="field-hint" id="detail-hint">
+                Maksimal 3.000 karakter. Laporan ini tidak meminta nama atau kontak.
+              </p>
+
+              {formReady && <div id="turnstile-widget" class="turnstile-widget"></div>}
+
+              <button class="button button-submit" type="submit" disabled>
+                {formReady ? "Kirim laporan" : "Pengiriman belum tersedia"} <span aria-hidden="true">→</span>
+              </button>
+            </fieldset>
+          </form>
+          <p class="form-footnote" id="submission-result" aria-live="polite">
+            Sistem tidak menyimpan alamat IP pelapor. Cloudflare memproses metadata koneksi untuk proteksi spam.
+            Laporan disimpan sampai dihapus manual oleh pengelola.
+          </p>
+        </section>
+
+        <aside class="side-column">
+          <section class="side-card topics-card" id="topik" aria-labelledby="topics-title">
+            <header class="side-card-heading">
+              <div>
+                <p class="eyebrow-small">PILIHAN TOPIK</p>
+                <h2 id="topics-title">Apa yang bisa disampaikan?</h2>
+              </div>
+              <span class="side-card-count" aria-hidden="true">04</span>
+            </header>
+            <ul class="topic-list">
+              {topicCards.map((topic) => (
+                <li class="topic-item">
+                  <span class="topic-icon" aria-hidden="true">
+                    {topic.icon === "idea" && (
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.8.5-1.2 1.3-1.3 2.5h-4.4c-.1-1.2-.5-2-1.3-2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    )}
+                    {topic.icon === "academic" && (
+                      <svg viewBox="0 0 24 24" fill="none"><path d="m3 9 9-5 9 5-9 5-9-5ZM6 11v5c3.5 3 8.5 3 12 0v-5M21 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    )}
+                    {topic.icon === "service" && (
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM8 9h8M8 12h5M8 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    )}
+                    {topic.icon === "other" && (
+                      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    )}
+                  </span>
+                  <span class="topic-copy">
+                    <strong>{topic.title}</strong>
+                    <small>{topic.description}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="side-card privacy-card" id="privasi" aria-labelledby="privacy-title">
+            <span class="privacy-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <p class="eyebrow-small">PRIVASI & KEAMANAN</p>
+              <h2 id="privacy-title">Tanpa identitas pelapor</h2>
+              <p>
+                Formulir tidak meminta atau menyimpan nama dan kontak. Isi laporan tetap dapat mengandung
+                informasi yang mengidentifikasi Anda, jadi bagikan hanya hal yang relevan.
+              </p>
+            </div>
+            <p class="privacy-reminder">Hindari membagikan kata sandi, OTP, atau data sensitif.</p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section class="guide-section" id="panduan">
+      <div class="container guide-inner">
+        <div class="guide-intro">
+          <p class="eyebrow-small">PANDUAN SINGKAT</p>
+          <h2>Jelas, relevan,<br /><span>dan tetap bijak.</span></h2>
+          <p>Saat formulir resmi tersedia, tiga langkah ini membantu menyiapkan laporan yang mudah dipahami.</p>
+        </div>
+        <ol class="guide-steps">
+          <li><span>01</span><div><strong>Pilih topik</strong><p>Tentukan kategori yang paling sesuai.</p></div></li>
+          <li><span>02</span><div><strong>Jelaskan konteks</strong><p>Fokus pada kejadian dan informasi yang relevan.</p></div></li>
+          <li><span>03</span><div><strong>Tinjau sebelum kirim</strong><p>Pastikan laporan tidak memuat data sensitif yang tidak diperlukan.</p></div></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="#beranda">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span class="brand-copy"><strong>HIMA SI</strong><small>S1 Sistem Informasi</small></span>
+      </a>
+      <p>Portal aspirasi dan pelaporan mahasiswa.</p>
+      <span class="footer-copy">© {new Date().getFullYear()} HIMA SI</span>
+    </div>
+  </footer>
+  <script>
+    import "../scripts/report-form";
+  </script>
+</BaseLayout>

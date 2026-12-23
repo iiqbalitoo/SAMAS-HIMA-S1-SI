@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/admin.css";
+import { env } from "cloudflare:workers";
+import type { AppEnv } from "../lib/types";
+
+export const prerender = false;
+
+const state = await (env as AppEnv).DB.prepare(
+  "SELECT value FROM system_settings WHERE key = 'bootstrap_state'",
+).first<{ value: string }>();
+const setupOpen = state?.value === "open" && Boolean((env as AppEnv).ADMIN_SETUP_TOKEN);
+---
+
+<BaseLayout title="Pengaturan awal — HIMA SI" noindex>
+  <main class="admin-login-card">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">H</span>
+      <span class="brand-copy"><strong>HIMA SI</strong><small>PENGATURAN AWAL</small></span>
+    </a>
+    {setupOpen ? (
+      <>
+        <h1>Buat superadmin pertama</h1>
+        <p>Halaman ini hanya berfungsi sekali setelah token bootstrap dipasang sebagai Cloudflare Secret.</p>
+        <form id="bootstrap-form">
+          <div class="admin-field">
+            <label for="setup-token">Token setup</label>
+            <input class="admin-input" id="setup-token" name="token" type="password" autocomplete="one-time-code" minlength="32" required />
+          </div>
+          <div class="admin-field">
+            <label for="setup-name">Nama pengelola</label>
+            <input class="admin-input" id="setup-name" name="name" maxlength="100" required />
+          </div>
+          <div class="admin-field">
+            <label for="setup-email">Email</label>
+            <input class="admin-input" id="setup-email" name="email" type="email" autocomplete="username" maxlength="254" required />
+          </div>
+          <div class="admin-field">
+            <label for="setup-password">Kata sandi (minimal 14 karakter)</label>
+            <input class="admin-input" id="setup-password" name="password" type="password" minlength="14" maxlength="128" autocomplete="new-password" required />
+          </div>
+          <div class="admin-field">
+            <label for="setup-password-confirm">Ulangi kata sandi</label>
+            <input class="admin-input" id="setup-password-confirm" name="confirm" type="password" minlength="14" maxlength="128" autocomplete="new-password" required />
+          </div>
+          <button class="admin-button" type="submit">Buat superadmin</button>
+        </form>
+        <p class="admin-message" id="bootstrap-message" role="status" aria-live="polite"></p>
+      </>
+    ) : (
+      <>
+        <h1>Setup tidak tersedia</h1>
+        <p>Bootstrap telah ditutup atau token setup belum dikonfigurasi.</p>
+        <a class="admin-button" href="/admin/login">Ke login admin</a>
+      </>
+    )}
+  </main>
+  {setupOpen && (
+    <script>
+      import "../scripts/bootstrap";
+    </script>
+  )}
+</BaseLayout>
