@@ -1,0 +1,54 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/admin.css";
+import { env } from "cloudflare:workers";
+import { createAuth } from "../../lib/auth";
+import type { AppEnv } from "../../lib/types";
+
+export const prerender = false;
+
+const session = await createAuth(env as AppEnv).api.getSession({
+  headers: Astro.request.headers,
+});
+if (!session || !["admin", "superadmin"].includes(session.user.role ?? "")) {
+  return Astro.redirect("/admin/login");
+}
+if (session.user.twoFactorEnabled) return Astro.redirect("/admin");
+---
+
+<BaseLayout title="Aktifkan MFA — HIMA SI" noindex>
+  <main class="admin-login-card">
+    <a class="brand" href="/admin">
+      <span class="brand-mark" aria-hidden="true">H</span>
+      <span class="brand-copy"><strong>HIMA SI</strong><small>KEAMANAN AKUN</small></span>
+    </a>
+    <h1>Aktifkan autentikasi dua faktor</h1>
+    <p>Akun pengelola harus menggunakan aplikasi autentikator. Simpan kode pemulihan di tempat aman.</p>
+
+    <form id="mfa-enroll-form">
+      <div class="admin-field">
+        <label for="mfa-password">Konfirmasi kata sandi</label>
+        <input class="admin-input" id="mfa-password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="admin-button" type="submit">Mulai penyiapan MFA</button>
+    </form>
+    <section id="mfa-setup" hidden>
+      <div class="admin-alert">
+        Tambahkan akun HIMA SI ke aplikasi autentikator menggunakan secret berikut. Secret ini hanya ditampilkan pada sesi ini.
+      </div>
+      <p><strong>Secret TOTP:</strong> <code id="mfa-secret"></code></p>
+      <div id="backup-codes" class="admin-code-list" aria-label="Kode pemulihan"></div>
+      <form id="mfa-verify-form">
+        <div class="admin-field">
+          <label for="mfa-code">Kode 6 digit</label>
+          <input class="admin-input" id="mfa-code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required />
+        </div>
+        <button class="admin-button" type="submit">Verifikasi dan aktifkan MFA</button>
+      </form>
+    </section>
+    <p class="admin-message" id="mfa-message" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    import "../../scripts/admin-mfa";
+  </script>
+</BaseLayout>

@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/admin.css";
+import { env } from "cloudflare:workers";
+import { createAuth } from "../../lib/auth";
+import type { AppEnv } from "../../lib/types";
+
+export const prerender = false;
+
+const session = await createAuth(env as AppEnv).api.getSession({
+  headers: Astro.request.headers,
+});
+if (session?.user.role === "admin" || session?.user.role === "superadmin") {
+  return Astro.redirect(session.user.twoFactorEnabled ? "/admin" : "/admin/mfa");
+}
+---
+
+<BaseLayout title="Login admin — HIMA SI" noindex>
+  <main class="admin-login-card">
+    <a class="brand" href="/" aria-label="Kembali ke portal HIMA SI">
+      <span class="brand-mark" aria-hidden="true">H</span>
+      <span class="brand-copy"><strong>HIMA SI</strong><small>PORTAL PELAPORAN</small></span>
+    </a>
+    <h1>Login pengelola</h1>
+    <p>Akses khusus admin dan superadmin. Semua akun wajib mengaktifkan MFA.</p>
+
+    <form id="admin-login-form">
+      <div class="admin-field">
+        <label for="login-email">Email</label>
+        <input class="admin-input" id="login-email" name="email" type="email" autocomplete="username" required />
+      </div>
+      <div class="admin-field">
+        <label for="login-password">Kata sandi</label>
+        <input class="admin-input" id="login-password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <div class="admin-field" id="totp-field" hidden>
+        <label for="login-totp">Kode autentikator</label>
+        <input class="admin-input" id="login-totp" name="totp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" />
+      </div>
+      <button class="admin-button" type="submit">Masuk</button>
+      <p class="admin-message" id="login-message" role="status" aria-live="polite"></p>
+    </form>
+
+    <form id="password-reset-request" class="admin-footer">
+      <button class="admin-link" type="submit">Lupa kata sandi?</button>
+      <p class="admin-message" id="reset-request-message" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script>
+    import "../../scripts/admin-login";
+  </script>
+</BaseLayout>

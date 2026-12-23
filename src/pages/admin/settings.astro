@@ -1,0 +1,118 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { env } from "cloudflare:workers";
+import { createAuth } from "../../lib/auth";
+import type { AppEnv, AuthenticatedUser } from "../../lib/types";
+
+export const prerender = false;
+
+const session = await createAuth(env as AppEnv).api.getSession({
+  headers: Astro.request.headers,
+});
+if (!session || session.user.role !== "superadmin") {
+  return Astro.redirect("/admin");
+}
+if (!session.user.twoFactorEnabled) return Astro.redirect("/admin/mfa");
+
+const user: AuthenticatedUser = {
+  id: session.user.id,
+  name: session.user.name,
+  email: session.user.email,
+  role: session.user.role,
+  twoFactorEnabled: session.user.twoFactorEnabled,
+};
+---
+
+<AdminLayout title="Pengelolaan superadmin" user={user} active="settings">
+  <div class="admin-topline">
+    <div>
+      <h1>Pengelolaan superadmin</h1>
+      <p>Kontrol akun, notifikasi, masa simpan, dan jejak audit sistem.</p>
+    </div>
+    <div class="admin-user"><strong>{user.name}</strong>{user.email} · Superadmin</div>
+  </div>
+
+  <div class="admin-section-stack">
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><h2>Status konfigurasi</h2></div>
+      <div class="admin-panel-body">
+        <p class="admin-message" id="settings-status" role="status" aria-live="polite">
+          Memeriksa konfigurasi email dan proteksi spam…
+        </p>
+        <p class="admin-alert">Secret email, token autentikasi, dan secret Turnstile tidak ditampilkan atau disimpan di dashboard.</p>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><h2>Masa simpan laporan</h2></div>
+      <div class="admin-panel-body">
+        <form id="retention-form" class="admin-toolbar">
+          <label for="retention-days">Batas usia laporan selesai untuk penghapusan manual</label>
+          <select class="admin-select" id="retention-days" name="retentionDays">
+            <option value="0">Tidak diatur</option>
+            <option value="30">30 hari</option>
+            <option value="90">90 hari</option>
+            <option value="180">180 hari</option>
+          </select>
+          <button class="admin-button" type="submit">Simpan</button>
+        </form>
+        <p class="admin-alert admin-alert-warning">
+          Penghapusan otomatis nonaktif. Jika masa simpan diatur, superadmin tetap harus menekan tombol pembersihan manual.
+          Penghapusan hanya mencakup laporan berstatus selesai.
+        </p>
+        <button class="admin-button admin-button-danger" id="purge-reports" type="button">Jalankan penghapusan manual</button>
+        <p class="admin-message" id="retention-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><h2>Akun pengelola</h2></div>
+      <div class="admin-panel-body">
+        <form id="create-admin-form" class="admin-form-grid">
+          <div class="admin-field">
+            <label for="admin-name">Nama admin</label>
+            <input class="admin-input" id="admin-name" name="name" maxlength="100" required />
+          </div>
+          <div class="admin-field">
+            <label for="admin-email">Email admin</label>
+            <input class="admin-input" id="admin-email" name="email" type="email" maxlength="254" required />
+          </div>
+          <div class="admin-field-wide">
+            <button class="admin-button" type="submit">Buat akun dan kirim tautan setup</button>
+          </div>
+        </form>
+        <p class="admin-message" id="users-message" role="status" aria-live="polite"></p>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Nama / email</th><th>Role</th><th>MFA</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="admin-users-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><h2>Status email admin</h2></div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Jenis</th><th>Status</th><th>Percobaan</th><th>Error terakhir</th><th>Aksi</th></tr></thead>
+          <tbody id="email-outbox-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><h2>Audit log terbaru</h2></div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Waktu</th><th>Aktor</th><th>Aksi</th><th>Entitas</th><th>Metadata</th></tr></thead>
+          <tbody id="audit-log-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import "../../scripts/admin-settings";
+  </script>
+</AdminLayout>
