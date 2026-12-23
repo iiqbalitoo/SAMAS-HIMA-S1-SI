@@ -49,9 +49,7 @@ h1, h2, h3, p { margin-top: 0; }
 .intro::before { width: 440px; height: 440px; top: -280px; right: 4%; }
 .intro::after { width: 300px; height: 300px; right: 24%; bottom: -240px; }
 .intro > .container { position: relative; z-index: 1; }
-.eyebrow, .eyebrow-small { color: #526782; font-size: 11px; font-weight: 750; letter-spacing: .09em; }
-.eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 24px; color: #e2f4ff; }
-.eyebrow-mark { width: 8px; height: 8px; border-radius: 50%; background: #9de0ff; box-shadow: 0 0 0 5px rgb(157 224 255 / 17%); }
+.eyebrow-small { color: #526782; font-size: 11px; font-weight: 750; letter-spacing: .09em; }
 .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 28px; }
 .intro-copy h1 { margin-bottom: 14px; color: #fff; font-size: clamp(38px, 5vw, 58px); font-weight: 780; line-height: 1.08; letter-spacing: -.05em; }
 .intro-copy h1 span { color: #bdeaff; }
@@ -75,10 +73,6 @@ h1, h2, h3, p { margin-top: 0; }
 .card-heading h2 { margin: 0 0 5px; font-size: 21px; line-height: 1.3; letter-spacing: -.025em; }
 .card-subtitle { margin: 0; color: #62758d; font-size: 12px; }
 .card-subtitle span { color: #1756bd; font-weight: 800; }
-.preview-badge { min-height: 32px; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; padding: 0 11px; border: 1px solid #f0ddb4; border-radius: 999px; color: #775a23; background: #fffaf0; font-size: 11px; font-weight: 650; }
-.preview-badge > span { width: 7px; height: 7px; border-radius: 50%; background: #b87918; }
-.preview-badge-active { border-color: #b8e4cd; color: #17613c; background: #effbf4; }
-.preview-badge-active > span { background: #1b9a5a; }
 .alert { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; padding: 12px 13px; border: 1px solid #d8e6fa; border-radius: 7px; color: #3e5776; background: #f3f7fd; }
 .alert-icon { width: 19px; height: 19px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: #174eaa; background: #dceaff; font-size: 11px; font-weight: 800; }
 .alert p { margin: 0; font-size: 12px; line-height: 1.55; }
