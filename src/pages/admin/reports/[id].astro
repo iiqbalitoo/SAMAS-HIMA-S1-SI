@@ -1,0 +1,123 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { env } from "cloudflare:workers";
+import { createAuth } from "../../../lib/auth";
+import type { AppEnv, AuthenticatedUser } from "../../../lib/types";
+
+export const prerender = false;
+
+const appEnv = env as AppEnv;
+const session = await createAuth(appEnv).api.getSession({
+  headers: Astro.request.headers,
+});
+if (!session || !["admin", "superadmin"].includes(session.user.role ?? "")) {
+  return Astro.redirect("/admin/login");
+}
+if (!session.user.twoFactorEnabled) return Astro.redirect("/admin/mfa");
+
+const report = await appEnv.DB.prepare(
+  `SELECT r.id, r.category_id, c.label AS category, r.title, r.details,
+          r.status, r.created_at, r.updated_at, r.closed_at
+   FROM reports r JOIN report_categories c ON c.id = r.category_id
+   WHERE r.id = ?`,
+)
+  .bind(Astro.params.id)
+  .first<{
+    id: string;
+    category_id: string;
+    category: string;
+    title: string;
+    details: string;
+    status: "baru" | "ditinjau" | "ditindaklanjuti" | "selesai";
+    created_at: string;
+    updated_at: string;
+    closed_at: string | null;
+  }>();
+
+if (!report) return new Response("Report not found.", { status: 404 });
+
+const notes = await appEnv.DB.prepare(
+  `SELECT n.id, n.body, n.created_at, u.name AS author
+   FROM report_notes n JOIN "user" u ON u.id = n.author_user_id
+   WHERE n.report_id = ?
+   ORDER BY n.created_at DESC`,
+)
+  .bind(report.id)
+  .all<{ id: string; body: string; created_at: string; author: string }>();
+
+const user: AuthenticatedUser = {
+  id: session.user.id,
+  name: session.user.name,
+  email: session.user.email,
+  role: session.user.role,
+  twoFactorEnabled: session.user.twoFactorEnabled,
+};
+---
+
+<AdminLayout title="Detail laporan" user={user}>
+  <div class="admin-topline">
+    <div>
+      <a class="admin-link" href="/admin">← Kembali ke antrean</a>
+      <h1>{report.title}</h1>
+      <p>{report.category} · Diterima {new Date(report.created_at).toLocaleString("id-ID")}</p>
+    </div>
+    <span class="admin-badge" data-status={report.status}>{report.status}</span>
+  </div>
+
+  <div class="admin-section-stack">
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><h2>Isi laporan</h2></div>
+      <div class="admin-panel-body">
+        <p><strong>Kode laporan:</strong> <code>{report.id}</code></p>
+        <pre class="admin-details">{report.details}</pre>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><h2>Tindak lanjut internal</h2></div>
+      <div class="admin-panel-body">
+        <form id="report-update-form" data-report-id={report.id} class="admin-form-grid">
+          <div class="admin-field">
+            <label for="report-status">Status</label>
+            <select class="admin-select" id="report-status" name="status">
+              <option value="baru" selected={report.status === "baru"}>Baru</option>
+              <option value="ditinjau" selected={report.status === "ditinjau"}>Ditinjau</option>
+              <option value="ditindaklanjuti" selected={report.status === "ditindaklanjuti"}>Ditindaklanjuti</option>
+              <option value="selesai" selected={report.status === "selesai"}>Selesai</option>
+            </select>
+          </div>
+          <div class="admin-field admin-field-wide">
+            <label for="report-note">Catatan internal (opsional)</label>
+            <textarea class="admin-textarea" id="report-note" name="note" maxlength="4000" placeholder="Catatan hanya terlihat oleh pengelola."></textarea>
+          </div>
+          <div class="admin-inline-actions">
+            <button class="admin-button" type="submit">Simpan tindak lanjut</button>
+          </div>
+        </form>
+        <p class="admin-message" id="report-update-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><h2>Catatan sebelumnya</h2></div>
+      <div class="admin-panel-body">
+        {notes.results.length === 0 ? (
+          <p class="admin-empty">Belum ada catatan internal.</p>
+        ) : (
+          <ul class="admin-note-list">
+            {notes.results.map((note) => (
+              <li class="admin-note">
+                <strong>{note.author}</strong>
+                <small> · {new Date(note.created_at).toLocaleString("id-ID")}</small>
+                <p>{note.body}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  </div>
+  <script>
+    import "../../../scripts/admin-report";
+  </script>
+</AdminLayout>
