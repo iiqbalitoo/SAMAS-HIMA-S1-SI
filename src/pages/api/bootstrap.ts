@@ -25,6 +25,11 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: "Initial setup is disabled." }, 404);
   }
 
+  const contentType = request.headers.get("Content-Type") ?? "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return json({ error: "Content-Type must be application/json." }, 415);
+  }
+
   const contentLength = Number(request.headers.get("Content-Length") ?? 0);
   if (contentLength > 4096) {
     return json({ error: "Request body is too large." }, 413);

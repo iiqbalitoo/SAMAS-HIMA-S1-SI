@@ -26,16 +26,20 @@ export function sameOrigin(request: Request, appBaseUrl: string): boolean {
 
 export function getClientIp(request: Request): string | null {
   const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
+  if (realIp && isValidIp(realIp)) return realIp;
 
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     const addresses = forwarded.split(",").map((address) => address.trim());
-    const trustedAddress = addresses[addresses.length - 1];
-    if (trustedAddress) return trustedAddress;
+    const clientAddress = addresses.find((address) => isValidIp(address));
+    if (clientAddress) return clientAddress;
   }
 
-  return request.headers.get("x-real-ip")?.trim() || null;
+  return null;
+}
+
+function isValidIp(value: string): boolean {
+  return /^[0-9a-fA-F:.]{3,45}$/.test(value) && !value.includes(" ");
 }
 
 export async function consumeSubmissionLimit(
