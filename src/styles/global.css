@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
 :root {
   color-scheme: light;
   font-family: "Space Grotesk", "Segoe UI", Arial, sans-serif;
@@ -18,7 +20,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
-body { min-width: 320px; margin: 0; background: var(--page-blue); line-height: 1.55; }
+body { min-width: 320px; margin: 0; background: var(--page-blue); line-height: 1.55; font-family: "Space Grotesk", "Segoe UI", Arial, sans-serif; }
 a { color: inherit; text-decoration: none; }
 button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button, input, select, textarea { font: inherit; }
