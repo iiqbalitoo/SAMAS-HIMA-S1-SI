@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="12" fill="#f3e5c4"/>
-  <circle cx="24" cy="8" r="3.5" fill="#c91f24"/>
-  <path d="M24 12v21M24 15c-5 5-11 7-18 5m18-5c5 5 11 7 18 5M8 20v7m0-7-4 8m4-8 4 8M40 20v7m0-7-4 8m4-8 4 8M3 28h10l-2 3H5l-2-3Zm32 0h10l-2 3h-6l-2-3ZM16 35h16v4H16z" fill="none" stroke="#c91f24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="blue" x1="8" x2="41" y1="5" y2="43" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0757b4"/>
+      <stop offset="1" stop-color="#42b6ed"/>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="23" fill="url(#blue)"/>
+  <circle cx="24" cy="24" r="21" stroke="#dff6ff" stroke-opacity=".55"/>
+  <circle cx="24" cy="9" r="2.7" fill="#fff"/>
+  <path d="M24 13v20M12 17h24M14 17l-4 9m4-9 4 9m16-9-4 9m4-9 4 9M6 27h16c-1 4-4 6-8 6s-7-2-8-6Zm20 0h16c-1 4-4 6-8 6s-7-2-8-6ZM17 35h14v3H17Z" fill="#fff" stroke="#dff6ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
 </svg>
