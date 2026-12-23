@@ -4,11 +4,11 @@ import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 
 const migration = readFileSync(
-  new URL("../migrations/0001_initial.sql", import.meta.url),
+  new URL("../migrations/cloudflare/0001_initial.sql", import.meta.url),
   "utf8",
 );
 
-test("initial D1 migration is repeatable and enforces report constraints", () => {
+test("legacy D1 migration is repeatable and enforces report constraints", () => {
   const db = new DatabaseSync(":memory:");
 
   try {

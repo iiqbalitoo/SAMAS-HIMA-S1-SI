@@ -2,7 +2,7 @@
 
 ## Portal Pelaporan HIMA SI
 
-Portal aspirasi dan pelaporan anonim untuk Himpunan Mahasiswa S1 Sistem Informasi. Dibangun dengan Astro, Cloudflare Workers, D1, dan Better Auth.
+Portal aspirasi dan pelaporan anonim untuk Himpunan Mahasiswa S1 Sistem Informasi. Dibangun dengan Astro SSR, Vercel, Neon PostgreSQL, dan Better Auth.
 
 ## Fitur
 
@@ -15,73 +15,66 @@ Portal aspirasi dan pelaporan anonim untuk Himpunan Mahasiswa S1 Sistem Informas
 ## Persiapan
 
 - Node.js 22.19 atau lebih baru.
-- Akun Cloudflare dengan akses Workers dan D1.
+- Akun Vercel dan Neon.
 - Site key dan secret key Turnstile.
 - API key Resend dan alamat pengirim yang telah diverifikasi.
 
-Pasang dependensi dan jalankan pemeriksaan lokal:
+Pasang dependensi, salin `.env.example` sebagai `.env.local`, lalu isi konfigurasi lokal. Jangan commit `.env.local` atau secret produksi.
 
 ```sh
 npm ci
-npm run check
-npm test
-npm run build
+npm run db:migrate
+npm run dev
 ```
 
-Salin `.dev.vars.example` ke `.dev.vars` untuk pengembangan lokal, lalu isi nilai lokal yang sesuai. Jangan commit `.dev.vars` atau secret produksi.
+`npm run build`, `npm run check`, dan `npm test` tersedia untuk validasi sebelum deploy.
 
-## Menyiapkan D1 dan deploy
+## Menyiapkan Neon PostgreSQL
 
-1. Autentikasi Cloudflare melalui CLI:
-
-   ```sh
-   npx cf auth login
-   ```
-
-2. Buat basis data D1 dengan nama binding yang dipakai aplikasi:
+1. Buat project Neon dan salin **pooled connection string** PostgreSQL.
+2. Simpan connection string sebagai `DATABASE_URL` di `.env.local`. Gunakan URL dengan SSL, misalnya `...?sslmode=require`; jangan membagikan URL ini di chat atau commit ke Git.
+3. Terapkan skema awal satu kali:
 
    ```sh
-   npx cf d1 create --name hima-si-reporting
+   npm run db:migrate
    ```
 
-3. Ambil ID basis data dari hasil pembuatan atau `npx cf d1 list`. Tambahkan ID tersebut pada binding `DB` di `cloudflare.config.ts`, dengan tetap mempertahankan nama:
+   Migrasi dibuat transaksional dan tercatat pada tabel `app_migrations`. Perintah ini tidak menghapus data.
 
-   ```ts
-   DB: bindings.d1({ id: "ID_D1_ANDA", name: "hima-si-reporting" }),
-   ```
+## Deploy ke Vercel
 
-4. Terapkan migrasi ke D1 produksi menggunakan ID tersebut:
+1. Impor repository GitHub ke Vercel dan pilih framework **Astro**. Adapter Vercel sudah dikonfigurasi di `astro.config.mjs`; build command-nya `npm run build`. Biarkan Output Directory memakai default framework (jangan set `dist`); adapter SSR menyiapkan output Vercel sendiri.
+2. Atur environment variables untuk Production. Tambahkan juga untuk Preview jika ingin menguji autentikasi di deployment preview:
 
-   ```sh
-   npx cf d1 migrations apply ID_D1_ANDA
-   ```
-
-5. Di pengaturan Worker Cloudflare, tambahkan secret berikut. Gunakan URL produksi HTTPS yang tepat untuk `APP_BASE_URL`; buat `BETTER_AUTH_SECRET` dan `ADMIN_SETUP_TOKEN` acak yang panjang dan unik.
-
-   - `APP_BASE_URL`
-   - `BETTER_AUTH_SECRET` (minimal 32 karakter)
-   - `ADMIN_SETUP_TOKEN` (token sekali pakai yang panjang)
+   - `DATABASE_URL` — pooled Neon connection string.
+   - `APP_BASE_URL` — URL HTTPS publik untuk environment tersebut.
+   - `BETTER_AUTH_SECRET` — nilai acak minimal 32 karakter.
+   - `ADMIN_SETUP_TOKEN` — token acak sekali pakai, minimal 32 karakter.
    - `RESEND_API_KEY`
    - `RESEND_FROM`
    - `TURNSTILE_SECRET_KEY`
    - `TURNSTILE_SITE_KEY`
 
-   Site key Turnstile bukan rahasia, tetapi aplikasi membacanya sebagai konfigurasi Worker. Pastikan domain produksi terdaftar pada konfigurasi Turnstile dan alamat `RESEND_FROM` sudah diverifikasi.
-
-6. Deploy Worker:
+   Buat secret acak secara lokal dengan:
 
    ```sh
-   npm run deploy
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
    ```
 
-7. Buka `/setup` pada domain produksi, lalu buat superadmin pertama. Setelah berhasil, hapus `ADMIN_SETUP_TOKEN` dari secrets Worker. Login, aktifkan MFA TOTP, dan simpan kode pemulihan di tempat aman. Buat akun admin berikutnya melalui pengaturan superadmin.
+   Jalankan perintah itu dua kali untuk `BETTER_AUTH_SECRET` dan `ADMIN_SETUP_TOKEN`. Jangan gunakan nilai contoh dari `.env.example` di production. Daftarkan hostname deployment pada Turnstile dan verifikasi alamat `RESEND_FROM`.
+
+3. Deploy dari Vercel. Setelah environment variables berubah, jalankan redeploy agar Function mengambil konfigurasi terbaru.
+4. Buka `/setup` dan buat superadmin pertama. Setelah berhasil, hapus `ADMIN_SETUP_TOKEN` dari Vercel environment lalu redeploy. Login, aktifkan MFA TOTP, dan simpan kode pemulihan secara aman.
+5. Buat akun admin berikutnya melalui pengaturan superadmin.
 
 Formulir publik baru aktif setelah Turnstile, Resend, dan setidaknya satu admin aktif dengan MFA sudah dikonfigurasi.
 
-## Operasional dan privasi
+## Migrasi dan operasional
 
-- Laporan tidak meminta identitas pelapor. Cloudflare tetap memproses metadata koneksi untuk melayani permintaan; aplikasi hanya memakai alamat IP untuk pemeriksaan keamanan dan pembatasan frekuensi, bukan menyimpan identitas tersebut bersama laporan.
+- Migrasi PostgreSQL aktif berada di `migrations/postgres/`. Jalankan `npm run db:migrate` dari lingkungan tepercaya sebelum aplikasi pertama kali digunakan.
+- Skema D1 lama disimpan terpisah di `migrations/cloudflare/` hanya sebagai arsip untuk deployment lama; deployment Vercel tidak memakai Cloudflare D1.
+- Laporan tidak meminta identitas pelapor. Aplikasi tidak menyimpan alamat IP mentah bersama laporan; hosting dan proteksi spam tetap dapat memproses metadata koneksi untuk keamanan dan pembatasan frekuensi.
 - Retensi laporan dimulai dalam keadaan nonaktif. Superadmin dapat memilih batas 30, 90, atau 180 hari, lalu menjalankan penghapusan secara manual.
 - Email yang gagal dikirim dicatat di outbox dan dapat dicoba ulang oleh superadmin.
-- Gunakan HTTPS, batasi akses ke akun Cloudflare, simpan secret hanya di pengelola secret, dan tinjau audit log serta outbox secara berkala.
-- Sistem keamanan tetap bergantung pada konfigurasi Cloudflare, Turnstile, Resend, dan pengelolaan akun yang benar; tidak ada jaminan keamanan yang sempurna.
+- Batasi akses ke akun Vercel dan Neon, simpan secret hanya di environment variables, dan tinjau audit log serta outbox secara berkala.
+- Sistem keamanan tetap bergantung pada konfigurasi Vercel, Neon, Turnstile, Resend, dan pengelolaan akun yang benar; tidak ada jaminan keamanan yang sempurna.

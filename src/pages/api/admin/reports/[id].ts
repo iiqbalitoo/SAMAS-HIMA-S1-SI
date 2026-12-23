@@ -1,12 +1,11 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
+import { getAppEnv } from "../../../../lib/app-env";
 import { authorizeAdmin } from "../../../../lib/guards";
 import { reportStatusSchema } from "../../../../lib/reports";
 import { json, sameOrigin } from "../../../../lib/security";
-import type { AppEnv } from "../../../../lib/types";
 
 export const GET: APIRoute = async ({ request, params }) => {
-  const appEnv = env as AppEnv;
+  const appEnv = getAppEnv();
   const authorization = await authorizeAdmin(request, appEnv);
   if (authorization instanceof Response) return authorization;
 
@@ -35,7 +34,7 @@ export const GET: APIRoute = async ({ request, params }) => {
 };
 
 export const PATCH: APIRoute = async ({ request, params }) => {
-  const appEnv = env as AppEnv;
+  const appEnv = getAppEnv();
   if (!sameOrigin(request, appEnv.APP_BASE_URL)) {
     return json({ error: "Invalid request origin." }, 403);
   }

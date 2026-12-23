@@ -1,12 +1,12 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
-import { env } from "cloudflare:workers";
+import { getAppEnv } from "../../lib/app-env";
 import { createAuth } from "../../lib/auth";
-import type { AppEnv, AuthenticatedUser } from "../../lib/types";
+import type { AuthenticatedUser } from "../../lib/types";
 
 export const prerender = false;
 
-const appEnv = env as AppEnv;
+const appEnv = getAppEnv();
 const session = await createAuth(appEnv).api.getSession({
   headers: Astro.request.headers,
 });
@@ -16,12 +16,12 @@ if (!session || !["admin", "superadmin"].includes(session.user.role ?? "")) {
 if (!session.user.twoFactorEnabled) return Astro.redirect("/admin/mfa");
 
 const [total, newReports, inProgress, completed, recent] = await Promise.all([
-  appEnv.DB.prepare("SELECT COUNT(*) AS count FROM reports").first<{ count: number }>(),
-  appEnv.DB.prepare("SELECT COUNT(*) AS count FROM reports WHERE status = 'baru'").first<{ count: number }>(),
+  appEnv.DB.prepare("SELECT COUNT(*)::int AS count FROM reports").first<{ count: number }>(),
+  appEnv.DB.prepare("SELECT COUNT(*)::int AS count FROM reports WHERE status = 'baru'").first<{ count: number }>(),
   appEnv.DB.prepare(
-    "SELECT COUNT(*) AS count FROM reports WHERE status IN ('ditinjau', 'ditindaklanjuti')",
+    "SELECT COUNT(*)::int AS count FROM reports WHERE status IN ('ditinjau', 'ditindaklanjuti')",
   ).first<{ count: number }>(),
-  appEnv.DB.prepare("SELECT COUNT(*) AS count FROM reports WHERE status = 'selesai'").first<{ count: number }>(),
+  appEnv.DB.prepare("SELECT COUNT(*)::int AS count FROM reports WHERE status = 'selesai'").first<{ count: number }>(),
   appEnv.DB.prepare(
     `SELECT r.id, r.category_id, c.label AS category, r.title, r.status, r.created_at
      FROM reports r JOIN report_categories c ON c.id = r.category_id

@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { env } from "cloudflare:workers";
-import type { AppEnv } from "../lib/types";
+import { getAppEnv } from "../lib/app-env";
 
 const reportTypes = [
   { id: "aspirasi", label: "Aspirasi dan saran" },
@@ -13,12 +12,12 @@ const reportTypes = [
 
 export const prerender = false;
 
-const appEnv = env as AppEnv;
+const appEnv = getAppEnv();
 const adminCount = await appEnv.DB.prepare(
-  `SELECT COUNT(*) AS count FROM "user"
+  `SELECT COUNT(*)::int AS count FROM "user"
    WHERE role IN ('admin', 'superadmin')
-     AND COALESCE(banned, 0) = 0
-     AND COALESCE(twoFactorEnabled, 0) = 1`
+     AND COALESCE(banned, FALSE) = FALSE
+     AND COALESCE("twoFactorEnabled", FALSE) = TRUE`
 ).first<{ count: number }>();
 const formReady = Boolean(
   appEnv.TURNSTILE_SITE_KEY &&
@@ -170,7 +169,7 @@ const topicCards = [
             </fieldset>
           </form>
           <p class="form-footnote" id="submission-result" aria-live="polite">
-            Sistem tidak menyimpan alamat IP pelapor. Cloudflare memproses metadata koneksi untuk proteksi spam.
+            Sistem tidak menyimpan alamat IP pelapor. Platform hosting memproses metadata koneksi untuk proteksi spam.
             Laporan disimpan sampai dihapus manual oleh pengelola.
           </p>
         </section>

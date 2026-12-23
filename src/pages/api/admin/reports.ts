@@ -1,8 +1,7 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
+import { getAppEnv } from "../../../lib/app-env";
 import { authorizeAdmin } from "../../../lib/guards";
 import { json } from "../../../lib/security";
-import type { AppEnv } from "../../../lib/types";
 
 const allowedStatuses = new Set([
   "baru",
@@ -12,7 +11,7 @@ const allowedStatuses = new Set([
 ]);
 
 export const GET: APIRoute = async ({ request }) => {
-  const appEnv = env as AppEnv;
+  const appEnv = getAppEnv();
   const authorization = await authorizeAdmin(request, appEnv);
   if (authorization instanceof Response) return authorization;
 
@@ -33,7 +32,7 @@ export const GET: APIRoute = async ({ request }) => {
     values.push(status);
   }
   if (query) {
-    conditions.push("(r.title LIKE ? OR r.id LIKE ?)");
+    conditions.push("(r.title ILIKE ? OR r.id ILIKE ?)");
     values.push(`%${query}%`, `%${query}%`);
   }
 
@@ -51,7 +50,7 @@ export const GET: APIRoute = async ({ request }) => {
       .bind(...values, limit, offset)
       .all(),
     appEnv.DB.prepare(
-      `SELECT COUNT(*) AS count
+      `SELECT COUNT(*)::int AS count
        FROM reports r
        JOIN report_categories c ON c.id = r.category_id
        ${where}`,

@@ -37,7 +37,7 @@ form?.addEventListener("submit", async (event) => {
       throw new Error(payload.error ?? "Superadmin tidak dapat dibuat.");
     }
     message.dataset.kind = "success";
-    message.textContent = "Superadmin dibuat. Hapus ADMIN_SETUP_TOKEN dari Cloudflare, lalu login dan aktifkan MFA.";
+    message.textContent = "Superadmin dibuat. Hapus ADMIN_SETUP_TOKEN dari environment Vercel, lalu login dan aktifkan MFA.";
     form.reset();
   } catch (error) {
     message.dataset.kind = "error";

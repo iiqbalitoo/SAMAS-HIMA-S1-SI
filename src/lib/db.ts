@@ -32,8 +32,8 @@ export async function activeAdmins(env: AppEnv): Promise<
     `SELECT id, email
      FROM "user"
      WHERE role IN ('admin', 'superadmin')
-       AND COALESCE(banned, 0) = 0
-       AND COALESCE(twoFactorEnabled, 0) = 1`,
+       AND COALESCE(banned, FALSE) = FALSE
+       AND COALESCE("twoFactorEnabled", FALSE) = TRUE`,
   ).all<{ id: string; email: string }>();
 
   return result.results;

@@ -1,4 +1,4 @@
-export interface D1Result<T = unknown> {
+export interface DatabaseResult<T = unknown> {
   results: T[];
   success: boolean;
   meta: {
@@ -6,20 +6,21 @@ export interface D1Result<T = unknown> {
   };
 }
 
-export interface D1PreparedStatement {
-  bind(...values: unknown[]): D1PreparedStatement;
+export interface DatabasePreparedStatement {
+  bind(...values: unknown[]): DatabasePreparedStatement;
   first<T = Record<string, unknown>>(): Promise<T | null>;
-  all<T = Record<string, unknown>>(): Promise<D1Result<T>>;
-  run(): Promise<D1Result>;
+  all<T = Record<string, unknown>>(): Promise<DatabaseResult<T>>;
+  run(): Promise<DatabaseResult>;
 }
 
-export interface D1Database {
-  prepare(query: string): D1PreparedStatement;
-  batch(statements: D1PreparedStatement[]): Promise<D1Result[]>;
+export interface AppDatabase {
+  prepare(query: string): DatabasePreparedStatement;
+  batch(statements: DatabasePreparedStatement[]): Promise<DatabaseResult[]>;
 }
 
 export interface AppEnv {
-  DB: D1Database;
+  DATABASE_URL: string;
+  DB: AppDatabase;
   APP_BASE_URL: string;
   BETTER_AUTH_SECRET: string;
   ADMIN_SETUP_TOKEN?: string;

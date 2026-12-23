@@ -1,15 +1,14 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
+import { getAppEnv } from "../../../lib/app-env";
 import { dispatchEmailOutbox } from "../../../lib/notifications";
 import { authorizeAdmin } from "../../../lib/guards";
 import { json, sameOrigin } from "../../../lib/security";
-import type { AppEnv } from "../../../lib/types";
 import { z } from "zod";
 
 const retrySchema = z.object({ outboxId: z.uuid() }).strict();
 
 export const GET: APIRoute = async ({ request }) => {
-  const appEnv = env as AppEnv;
+  const appEnv = getAppEnv();
   const authorization = await authorizeAdmin(request, appEnv, ["superadmin"]);
   if (authorization instanceof Response) return authorization;
 
@@ -24,7 +23,7 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const appEnv = env as AppEnv;
+  const appEnv = getAppEnv();
   if (!sameOrigin(request, appEnv.APP_BASE_URL)) {
     return json({ error: "Invalid request origin." }, 403);
   }

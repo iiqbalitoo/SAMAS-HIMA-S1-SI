@@ -3,6 +3,7 @@ dist/
 .astro/
 .cloudflare/
 .wrangler/
+.vercel/
 coverage/
 .dev.vars
 .env

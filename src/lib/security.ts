@@ -24,6 +24,20 @@ export function sameOrigin(request: Request, appBaseUrl: string): boolean {
   }
 }
 
+export function getClientIp(request: Request): string | null {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const addresses = forwarded.split(",").map((address) => address.trim());
+    const trustedAddress = addresses[addresses.length - 1];
+    if (trustedAddress) return trustedAddress;
+  }
+
+  return request.headers.get("x-real-ip")?.trim() || null;
+}
+
 export async function consumeSubmissionLimit(
   env: AppEnv,
   ipAddress: string,

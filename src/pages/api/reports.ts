@@ -1,15 +1,14 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
+import { getAppEnv } from "../../lib/app-env";
 import { activeAdmins } from "../../lib/db";
 import { dispatchEmailOutbox } from "../../lib/notifications";
 import { reportSubmissionSchema } from "../../lib/reports";
-import { consumeSubmissionLimit, json, sameOrigin, verifyTurnstile } from "../../lib/security";
-import type { AppEnv } from "../../lib/types";
+import { consumeSubmissionLimit, getClientIp, json, sameOrigin, verifyTurnstile } from "../../lib/security";
 
 const MAX_BODY_BYTES = 16_384;
 
 export const POST: APIRoute = async ({ request }) => {
-  const appEnv = env as AppEnv;
+  const appEnv = getAppEnv();
 
   if (!sameOrigin(request, appEnv.APP_BASE_URL)) {
     return json({ error: "Invalid request origin." }, 403);
@@ -25,7 +24,7 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: "Request body is too large." }, 413);
   }
 
-  const ipAddress = request.headers.get("CF-Connecting-IP");
+  const ipAddress = getClientIp(request);
   if (!ipAddress) {
     return json({ error: "Request could not be verified." }, 400);
   }
@@ -80,7 +79,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const category = await appEnv.DB.prepare(
-    "SELECT id FROM report_categories WHERE id = ? AND active = 1",
+    "SELECT id FROM report_categories WHERE id = ? AND active = TRUE",
   )
     .bind(parsed.data.categoryId)
     .first<{ id: string }>();

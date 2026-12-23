@@ -1,9 +1,8 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
+import { getAppEnv } from "../../lib/app-env";
 import { createAuth } from "../../lib/auth";
 import { writeAudit } from "../../lib/db";
 import { json, sameOrigin } from "../../lib/security";
-import type { AppEnv } from "../../lib/types";
 import { z } from "zod";
 
 const bootstrapSchema = z
@@ -16,7 +15,7 @@ const bootstrapSchema = z
   .strict();
 
 export const POST: APIRoute = async ({ request }) => {
-  const appEnv = env as AppEnv;
+  const appEnv = getAppEnv();
 
   if (!sameOrigin(request, appEnv.APP_BASE_URL)) {
     return json({ error: "Invalid request origin." }, 403);
@@ -54,7 +53,7 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: "Initial setup has already been claimed." }, 409);
   }
 
-  const userCount = await appEnv.DB.prepare('SELECT COUNT(*) AS count FROM "user"')
+  const userCount = await appEnv.DB.prepare('SELECT COUNT(*)::int AS count FROM "user"')
     .first<{ count: number }>();
   if ((userCount?.count ?? 0) > 0) {
     await appEnv.DB.prepare(
@@ -90,7 +89,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     await appEnv.DB.prepare(
       `UPDATE "user"
-       SET role = 'superadmin', emailVerified = 1
+       SET role = 'superadmin', "emailVerified" = TRUE
        WHERE id = ?`,
     )
       .bind(result.user.id)

@@ -1,12 +1,13 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
-import { env } from "cloudflare:workers";
+import { getAppEnv } from "../../lib/app-env";
 import { createAuth } from "../../lib/auth";
-import type { AppEnv, AuthenticatedUser } from "../../lib/types";
+import type { AuthenticatedUser } from "../../lib/types";
 
 export const prerender = false;
 
-const session = await createAuth(env as AppEnv).api.getSession({
+const appEnv = getAppEnv();
+const session = await createAuth(appEnv).api.getSession({
   headers: Astro.request.headers,
 });
 if (!session || session.user.role !== "superadmin") {

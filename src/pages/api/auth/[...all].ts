@@ -1,11 +1,10 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
+import { getAppEnv } from "../../../lib/app-env";
 import { createAuth } from "../../../lib/auth";
-import type { AppEnv } from "../../../lib/types";
 import { json } from "../../../lib/security";
 
 export const ALL: APIRoute = async ({ request }) => {
-  const auth = createAuth(env as AppEnv);
+  const auth = createAuth(getAppEnv());
   const path = new URL(request.url).pathname;
 
   if (path.startsWith("/api/auth/admin/")) {

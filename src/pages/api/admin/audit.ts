@@ -1,11 +1,10 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
+import { getAppEnv } from "../../../lib/app-env";
 import { authorizeAdmin } from "../../../lib/guards";
 import { json } from "../../../lib/security";
-import type { AppEnv } from "../../../lib/types";
 
 export const GET: APIRoute = async ({ request }) => {
-  const appEnv = env as AppEnv;
+  const appEnv = getAppEnv();
   const authorization = await authorizeAdmin(request, appEnv, ["superadmin"]);
   if (authorization instanceof Response) return authorization;
 

@@ -1,15 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/admin.css";
-import { env } from "cloudflare:workers";
-import type { AppEnv } from "../lib/types";
+import { getAppEnv } from "../lib/app-env";
 
 export const prerender = false;
 
-const state = await (env as AppEnv).DB.prepare(
+const appEnv = getAppEnv();
+const state = await appEnv.DB.prepare(
   "SELECT value FROM system_settings WHERE key = 'bootstrap_state'",
 ).first<{ value: string }>();
-const setupOpen = state?.value === "open" && Boolean((env as AppEnv).ADMIN_SETUP_TOKEN);
+const setupOpen = state?.value === "open" && Boolean(appEnv.ADMIN_SETUP_TOKEN);
 ---
 
 <BaseLayout title="Pengaturan awal — HIMA SI" noindex>
@@ -21,7 +21,7 @@ const setupOpen = state?.value === "open" && Boolean((env as AppEnv).ADMIN_SETUP
     {setupOpen ? (
       <>
         <h1>Buat superadmin pertama</h1>
-        <p>Halaman ini hanya berfungsi sekali setelah token bootstrap dipasang sebagai Cloudflare Secret.</p>
+        <p>Halaman ini hanya berfungsi sekali setelah token bootstrap dipasang sebagai environment variable rahasia.</p>
         <form id="bootstrap-form">
           <div class="admin-field">
             <label for="setup-token">Token setup</label>

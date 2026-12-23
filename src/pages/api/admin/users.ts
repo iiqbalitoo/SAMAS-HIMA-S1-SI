@@ -1,10 +1,9 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
+import { getAppEnv } from "../../../lib/app-env";
 import { writeAudit } from "../../../lib/db";
 import { authorizeAdmin } from "../../../lib/guards";
 import { adminInviteSchema } from "../../../lib/reports";
 import { json, sameOrigin } from "../../../lib/security";
-import type { AppEnv } from "../../../lib/types";
 import { z } from "zod";
 
 const userActionSchema = z
@@ -22,13 +21,13 @@ const resendInviteSchema = z
   .strict();
 
 export const GET: APIRoute = async ({ request }) => {
-  const appEnv = env as AppEnv;
+  const appEnv = getAppEnv();
   const authorization = await authorizeAdmin(request, appEnv, ["superadmin"]);
   if (authorization instanceof Response) return authorization;
 
   const users = await appEnv.DB.prepare(
-    `SELECT id, name, email, role, COALESCE(banned, 0) AS banned,
-            COALESCE(twoFactorEnabled, 0) AS two_factor_enabled, createdAt
+    `SELECT id, name, email, role, COALESCE(banned, FALSE) AS banned,
+            COALESCE("twoFactorEnabled", FALSE) AS two_factor_enabled, "createdAt"
      FROM "user"
      WHERE role IN ('admin', 'superadmin')
      ORDER BY role DESC, name ASC`,
@@ -38,7 +37,7 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const appEnv = env as AppEnv;
+  const appEnv = getAppEnv();
   if (!sameOrigin(request, appEnv.APP_BASE_URL)) {
     return json({ error: "Invalid request origin." }, 403);
   }
@@ -57,7 +56,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (resend.success) {
     const user = await appEnv.DB.prepare(
       `SELECT id, email FROM "user"
-       WHERE id = ? AND role = 'admin' AND COALESCE(banned, 0) = 0`,
+       WHERE id = ? AND role = 'admin' AND COALESCE(banned, FALSE) = FALSE`,
     )
       .bind(resend.data.userId)
       .first<{ id: string; email: string }>();
@@ -98,7 +97,7 @@ export const POST: APIRoute = async ({ request }) => {
       userAction.data.action === "deactivate"
         ? [
             appEnv.DB.prepare(
-              `UPDATE "user" SET banned = 1, banReason = 'Deactivated by superadmin'
+              `UPDATE "user" SET banned = TRUE, banReason = 'Deactivated by superadmin'
                WHERE id = ?`,
             ).bind(user.id),
             appEnv.DB.prepare('DELETE FROM "session" WHERE "userId" = ?').bind(user.id),
@@ -106,14 +105,14 @@ export const POST: APIRoute = async ({ request }) => {
         : userAction.data.action === "activate"
           ? [
               appEnv.DB.prepare(
-                `UPDATE "user" SET banned = 0, banReason = NULL, banExpires = NULL
+                `UPDATE "user" SET banned = FALSE, banReason = NULL, banExpires = NULL
                  WHERE id = ?`,
               ).bind(user.id),
             ]
           : [
               appEnv.DB.prepare('DELETE FROM "twoFactor" WHERE "userId" = ?').bind(user.id),
               appEnv.DB.prepare(
-                `UPDATE "user" SET twoFactorEnabled = 0 WHERE id = ?`,
+                `UPDATE "user" SET "twoFactorEnabled" = FALSE WHERE id = ?`,
               ).bind(user.id),
               appEnv.DB.prepare('DELETE FROM "session" WHERE "userId" = ?').bind(user.id),
             ];

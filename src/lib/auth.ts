@@ -1,6 +1,10 @@
 import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin, twoFactor } from "better-auth/plugins";
+import { drizzle } from "drizzle-orm/neon-serverless";
+import { authSchema } from "./auth-schema";
 import { sendEmail } from "./email";
+import { getPostgresPool } from "./postgres";
 import type { AppEnv } from "./types";
 
 const MIN_SECRET_LENGTH = 32;
@@ -20,7 +24,10 @@ export function createAuth(env: AppEnv, allowSignUp = false) {
     baseURL: env.APP_BASE_URL,
     trustedOrigins: [env.APP_BASE_URL],
     secret: env.BETTER_AUTH_SECRET,
-    database: env.DB,
+    database: drizzleAdapter(
+      drizzle({ client: getPostgresPool(env.DATABASE_URL), schema: authSchema }),
+      { provider: "pg", schema: authSchema },
+    ),
     emailAndPassword: {
       enabled: true,
       disableSignUp: !allowSignUp,
@@ -43,7 +50,7 @@ export function createAuth(env: AppEnv, allowSignUp = false) {
     advanced: {
       cookiePrefix: "hima-si",
       ipAddress: {
-        ipAddressHeaders: ["cf-connecting-ip"],
+        ipAddressHeaders: ["x-real-ip", "x-forwarded-for"],
       },
     },
     plugins: [
