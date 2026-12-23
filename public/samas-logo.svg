@@ -10,7 +10,6 @@
     </linearGradient>
   </defs>
   <circle cx="64" cy="64" r="62" fill="url(#blue)"/>
-  <circle cx="64" cy="64" r="57.5" stroke="#dff6ff" stroke-opacity=".55"/>
   <circle cx="64" cy="25" r="8" fill="#fff"/>
   <path d="M64 36v54" stroke="url(#scales)" stroke-linecap="round" stroke-width="7"/>
   <path d="M28 46h72" stroke="#fff" stroke-linecap="round" stroke-width="6"/>
