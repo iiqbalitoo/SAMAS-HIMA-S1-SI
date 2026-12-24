@@ -156,6 +156,7 @@ Buka `http://localhost:4321/setup`. Buat superadmin lokal hanya jika database de
 | Gejala | Yang perlu diperiksa |
 | --- | --- |
 | Situs `/admin/login` atau `/setup` menampilkan HTTP 500 | Pastikan deployment Vercel berhasil/aktif, environment variables Production lengkap, `APP_BASE_URL` menggunakan HTTPS dan domain yang benar, `BETTER_AUTH_SECRET` minimal 32 karakter, serta database sudah dimigrasikan. Periksa **Vercel → Logs/Runtime Logs** untuk error spesifik. |
+| Runtime log berisi `Invalid admin roles: superadmin` | Deployment yang berjalan memakai konfigurasi Better Auth lama. Deploy ulang versi terbaru dari branch `main`; jangan mengubah role akun atau database secara manual. |
 | “Setup tidak tersedia” | Pastikan `ADMIN_SETUP_TOKEN` terpasang di Production dan deployment sudah redeploy. Jika setup pernah berhasil atau bootstrap sudah diklaim, halaman memang tidak bisa dipakai lagi. |
 | “Invalid setup token” | Pastikan token yang dimasukkan sama persis dengan nilai `ADMIN_SETUP_TOKEN` pada deployment Production yang sedang aktif; perhatikan spasi dan jangan gunakan token Preview. |
 | Setup gagal dan menyebut lock tetap tertutup | Jangan kirim ulang form, ubah `bootstrap_state`, atau membuka bootstrap sendiri. Lock satu kali mungkin sudah diklaim. Periksa runtime logs dan minta pemelihara sistem menangani pemulihan dengan aman. |
