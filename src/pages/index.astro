@@ -65,7 +65,6 @@ const formNotice = !databaseReady
         </span>
       </a>
       <div class="nav-links">
-        <a href="#papan">Papan Suara</a>
         <a href="#alur">Alur</a>
         <a href="#lacak">Lacak Tiket</a>
       </div>
@@ -81,12 +80,11 @@ const formNotice = !databaseReady
         >≡</button>
       </div>
     </nav>
-    <nav class="mobile-nav-panel container" id="mobile-nav-panel" aria-label="Navigasi seluler" hidden>
-      <a href="#papan">Papan Suara</a>
-      <a href="#alur">Alur</a>
-      <a href="#lacak">Lacak Tiket</a>
-      <a href="/admin/login">Login pengelola</a>
-    </nav>
+      <nav class="mobile-nav-panel container" id="mobile-nav-panel" aria-label="Navigasi seluler" hidden>
+        <a href="#alur">Alur</a>
+        <a href="#lacak">Lacak Tiket</a>
+        <a href="/admin/login">Login pengelola</a>
+      </nav>
   </header>
 
   <main id="utama">
@@ -124,41 +122,8 @@ const formNotice = !databaseReady
       </button>
     </section>
 
-    <section class="workspace-section" aria-label="Papan suara dan formulir pengiriman">
+    <section class="workspace-section" aria-label="Formulir pengiriman dan lacak tiket">
       <div class="container workspace-grid">
-        <section class="aspirations-panel" id="papan" aria-labelledby="aspirations-title">
-          <header class="section-heading">
-            <h2 id="aspirations-title">Papan Suara</h2>
-          </header>
-          <p class="panel-intro">Daftar berikut berisi data contoh.</p>
-          <div class="list-controls">
-            <div class="filter-tabs" role="group" aria-label="Filter status tiket">
-              <button type="button" data-status-filter="semua" aria-pressed="true">Semua</button>
-              <button type="button" data-status-filter="baru" aria-pressed="false">Baru</button>
-              <button type="button" data-status-filter="diproses" aria-pressed="false">Dikawal</button>
-              <button type="button" data-status-filter="selesai" aria-pressed="false">Tuntas</button>
-            </div>
-            <label class="search-wrap"><span class="visually-hidden">Cari tiket berdasarkan judul atau kode</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="ticket-search" type="search" maxlength="80" placeholder="Cari judul atau #kode" /></label>
-          </div>
-          <ul class="ticket-list" id="ticket-list">
-            {demoReports.map((report) => (
-              <li class="ticket-item" data-category={report.category} data-status={report.status} data-code={report.code} data-title={report.title} data-detail={report.detail}>
-                <button class="ticket-open" type="button">
-                  <span class="ticket-open-copy">
-                    <span class="ticket-item-meta"><span class="ticket-code">{report.code}</span><span>{report.category}</span></span>
-                    <strong>{report.title}</strong>
-                  </span>
-                  <span class:list={["ticket-status", `ticket-status-${report.status}`]}>
-                    {report.status === "baru" ? "Baru" : report.status === "selesai" ? "Tuntas" : "Dikawal"}
-                  </span>
-                  <span class="ticket-open-arrow" aria-hidden="true">→</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p id="empty-tickets" class="empty-state" hidden>Tidak ada tiket yang cocok. Ubah pencarian atau filter.</p>
-        </section>
-
         <aside class="form-column">
           <section class="report-card" id="kirim" aria-labelledby="form-title">
             <header class="form-heading">
@@ -235,7 +200,7 @@ const formNotice = !databaseReady
         <img class="brand-logo" src="/samas-logo.svg" alt="" width="40" height="40" />
         <span class="brand-copy"><strong>SAMAS</strong><small>samas.my.id · Sistem Aspirasi Mahasiswa</small></span>
       </a>
-      <nav class="footer-links" aria-label="Navigasi footer"><a href="#papan">Papan Suara</a><a href="#alur">Alur</a><a href="#lacak">Lacak tiket</a><a href="#kirim">Kirim Suara</a><a href="/admin/login">Login pengelola</a></nav>
+      <nav class="footer-links" aria-label="Navigasi footer"><a href="#alur">Alur</a><a href="#lacak">Lacak tiket</a><a href="#kirim">Kirim Suara</a><a href="/admin/login">Login pengelola</a></nav>
       <a class="back-to-top" href="#beranda">Kembali ke atas ↑</a>
       <span class="footer-copy">© {new Date().getFullYear()} SAMAS · HIMA S1 Sistem Informasi <span class="footer-credit">by <strong>iqb</strong></span></span>
     </div>
