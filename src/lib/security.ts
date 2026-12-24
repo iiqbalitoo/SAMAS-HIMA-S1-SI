@@ -49,11 +49,11 @@ export async function consumeSubmissionLimit(
   const key = await createPrivateRateKey(env.BETTER_AUTH_SECRET, ipAddress);
   const bucket = Math.floor(Date.now() / 60_000);
   const result = await env.DB.prepare(
-    `INSERT INTO rate_limits (key, bucket, count)
+    `INSERT INTO rate_limits AS current_limit (key, bucket, count)
      VALUES (?, ?, 1)
-     ON CONFLICT(key, bucket) DO UPDATE SET count = count + 1
-     WHERE count < 5
-     RETURNING count`,
+     ON CONFLICT(key, bucket) DO UPDATE SET count = current_limit.count + 1
+     WHERE current_limit.count < 5
+     RETURNING current_limit.count`,
   )
     .bind(key, bucket)
     .first<{ count: number }>();
