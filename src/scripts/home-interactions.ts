@@ -72,7 +72,7 @@ for (const button of categoryButtons) {
   button.addEventListener("click", () => {
     selectedCategory = button.dataset.categoryFilter ?? "";
     renderTickets();
-    document.querySelector("#aspirasi")?.scrollIntoView({
+    document.querySelector("#papan")?.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
@@ -233,25 +233,6 @@ for (const item of ticketItems) {
   );
 }
 
-const themeCard = document.querySelector<HTMLElement>(".showcase-impact");
-for (const button of document.querySelectorAll<HTMLButtonElement>(
-  "[data-theme-choice]",
-)) {
-  button.addEventListener("click", () => {
-    if (!themeCard) return;
-    const theme = button.dataset.themeChoice === "light" ? "light" : "dark";
-    themeCard.dataset.theme = theme;
-    for (const choice of themeCard.querySelectorAll<HTMLButtonElement>(
-      "[data-theme-choice]",
-    )) {
-      choice.setAttribute(
-        "aria-pressed",
-        String(choice.dataset.themeChoice === theme),
-      );
-    }
-  });
-}
-
 const simulation = document.querySelector<HTMLElement>("#ticket-simulation");
 const simulationButton =
   document.querySelector<HTMLButtonElement>("#simulate-ticket");
@@ -350,5 +331,124 @@ if (chart && "IntersectionObserver" in window) {
 } else {
   chart?.classList.add("is-visible");
 }
+
+const quickReportForm =
+  document.querySelector<HTMLFormElement>("#quick-report");
+const quickSummary =
+  document.querySelector<HTMLInputElement>("#quick-summary");
+const quickMessage =
+  document.querySelector<HTMLElement>("#quick-report-message");
+const reportSummary =
+  document.querySelector<HTMLInputElement>("#report-summary");
+
+quickReportForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const summary = quickSummary?.value.trim() ?? "";
+  if (summary && reportSummary) {
+    reportSummary.value = summary;
+    if (quickMessage) {
+      quickMessage.textContent =
+        "Ringkasan sudah disiapkan. Kamu bisa meninjaunya sebelum mengirim.";
+    }
+  } else if (quickMessage) {
+    quickMessage.textContent =
+      "Kamu bisa langsung melanjutkan dan mengisi formulir aspirasi.";
+  }
+
+  document.querySelector("#form")?.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+    block: "start",
+  });
+  reportSummary?.focus({ preventScroll: true });
+});
+
+type TicketStatus = "baru" | "ditinjau" | "ditindaklanjuti" | "selesai";
+
+interface TicketStatusResponse {
+  ticket?: {
+    status: TicketStatus;
+    createdAt: string;
+    updatedAt: string;
+    closedAt: string | null;
+  };
+  error?: string;
+}
+
+const trackingForm =
+  document.querySelector<HTMLFormElement>("#ticket-tracking-form");
+const trackingCode =
+  document.querySelector<HTMLInputElement>("#tracking-code");
+const trackingResult =
+  document.querySelector<HTMLElement>("#tracking-result");
+
+trackingForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!trackingCode || !trackingResult) return;
+
+  const code = trackingCode.value.trim().replace(/^#/, "");
+  const submitButton =
+    trackingForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (!code || !submitButton) return;
+
+  submitButton.disabled = true;
+  trackingResult.textContent = "Memeriksa status tiket…";
+
+  try {
+    const response = await fetch(
+      `/api/reports/track?code=${encodeURIComponent(code)}`,
+      { credentials: "same-origin", cache: "no-store" },
+    );
+    const payload = (await response.json()) as TicketStatusResponse;
+    if (!response.ok || !payload.ticket) {
+      throw new Error(payload.error ?? "Status tiket tidak dapat dimuat.");
+    }
+
+    const labels: Record<TicketStatus, string> = {
+      baru: "Baru diterima",
+      ditinjau: "Sedang ditinjau",
+      ditindaklanjuti: "Sedang ditindaklanjuti",
+      selesai: "Selesai",
+    };
+    const steps = [
+      "Diterima",
+      "Ditinjau",
+      "Ditindaklanjuti",
+      "Selesai",
+    ] as const;
+    const activeStep = {
+      baru: 0,
+      ditinjau: 1,
+      ditindaklanjuti: 2,
+      selesai: 3,
+    }[payload.ticket.status];
+    const heading = document.createElement("strong");
+    heading.textContent = `Tiket ${code} · ${labels[payload.ticket.status]}`;
+    const received = document.createElement("small");
+    const receivedAt = new Date(payload.ticket.createdAt);
+    received.textContent = Number.isNaN(receivedAt.getTime())
+      ? ""
+      : `Diterima ${receivedAt.toLocaleString("id-ID")}`;
+    const timeline = document.createElement("ol");
+    timeline.className = "tracking-timeline";
+
+    for (const [index, label] of steps.entries()) {
+      const step = document.createElement("li");
+      step.textContent = label;
+      if (index <= activeStep) step.classList.add("is-complete");
+      timeline.append(step);
+    }
+
+    trackingResult.replaceChildren(heading, received, timeline);
+  } catch (error) {
+    trackingResult.textContent =
+      error instanceof Error
+        ? error.message
+        : "Status tiket tidak dapat dimuat. Coba lagi.";
+  } finally {
+    submitButton.disabled = false;
+  }
+});
 
 renderTickets();

@@ -93,20 +93,19 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
         </span>
       </a>
       <div class="nav-links">
-        <a href="#beranda">Beranda</a>
-        <a href="#aspirasi">Contoh aspirasi</a>
-        <a href="#statistik">Statistik</a>
-        <a href="#faq">FAQ</a>
+        <a href="#papan">Papan Suara</a>
+        <a href="#alur">Alur</a>
+        <a href="#lacak">Lacak Tiket</a>
       </div>
       <div class="nav-actions">
-        <a class="button button-primary nav-cta" href="#form">Kirim aspirasi</a>
+        <a class="button button-primary nav-cta" href="#form">Kirim suara</a>
         <details class="mobile-nav">
           <summary aria-label="Buka navigasi">Menu</summary>
           <div class="mobile-nav-panel">
-            <a href="#beranda">Beranda</a>
-            <a href="#aspirasi">Contoh aspirasi</a>
+            <a href="#papan">Papan Suara</a>
+            <a href="#alur">Alur</a>
+            <a href="#lacak">Lacak Tiket</a>
             <a href="#statistik">Statistik</a>
-            <a href="#faq">FAQ</a>
             <a href="/admin/login">Login pengelola</a>
           </div>
         </details>
@@ -115,95 +114,49 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
   </header>
 
   <main id="utama">
-    <section class="hero container" id="beranda" aria-labelledby="hero-title">
+    <section class="hero" id="beranda" aria-labelledby="hero-title">
+      <span class="hero-decoration hero-decoration-plane" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      </span>
+      <span class="hero-decoration hero-decoration-star" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg>
+      </span>
       <div class="hero-copy">
         <span class="trust-pill">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          Kamu bisa menyampaikan secara anonim
+          SAMAS · RUANG SUARA MAHASISWA
         </span>
-        <p class="hero-kicker">SAMAS · SISTEM ASPIRASI MAHASISWA</p>
-        <h1 id="hero-title">Suarain aspirasi<br />tanpa <span>ribet.</span></h1>
-        <p class="hero-description">
-          Ada ide atau kendala di kampus? Ceritakan lewat kanal HIMA SI yang aman, terbuka, dan mudah dipantau.
+        <h1 id="hero-title">Ada yang janggal di prodi?</h1>
+        <p class="hero-description">Sampaikan. Boleh anonim.</p>
+        <form class="hero-quick-form" id="quick-report">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <label class="visually-hidden" for="quick-summary">Ringkasan singkat aspirasi</label>
+          <input id="quick-summary" type="text" maxlength="100" placeholder="Tulis keluhan singkat..." />
+          <button class="button button-primary" type="submit" aria-controls="form">Lanjut</button>
+        </form>
+        <p class="quick-report-message" id="quick-report-message" aria-live="polite">
+          Formulir tidak meminta nama atau kontakmu.
         </p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#form">Kirim aspirasi <span aria-hidden="true">→</span></a>
-          <a class="button button-secondary" href="#aspirasi">Lihat contoh</a>
-        </div>
         <div class="hero-footnote">
           <span class="privacy-dot" aria-hidden="true"></span>
-          Formulir tidak meminta nama atau kontakmu.
+          Detail aspirasi baru dikirim setelah kamu meninjau dan menekan tombol kirim.
         </div>
       </div>
 
-      <div class="hero-showcase" aria-label="Pratinjau tampilan tiket aspirasi, seluruh tiket di sini hanya contoh">
-        <article class="showcase-card showcase-ticket">
-          <div class="showcase-topline"><span class="ticket-code">TIKET #0412</span><span class="status-pill status-progress">Diproses</span></div>
-          <h2>AC ruang kelas panas</h2>
-          <p>Tim fasilitas sedang meninjau laporanmu.</p>
-          <div class="progress-label"><span>Progres contoh</span><strong>65%</strong></div>
-          <div class="progress-track"><span style="width:65%"></span></div>
-          <div class="mini-steps"><span class="step-done">Terkirim</span><span class="step-current">Ditinjau</span><span>Ditindaklanjuti</span></div>
-        </article>
-        <article class="showcase-card showcase-impact" data-theme="dark">
-          <div class="impact-topline"><span>RINGKASAN CONTOH</span><div class="theme-switch" role="group" aria-label="Tema kartu pratinjau"><button type="button" data-theme-choice="light" aria-pressed="false">Terang</button><button type="button" data-theme-choice="dark" aria-pressed="true">Gelap</button></div></div>
-          <div class="impact-content"><div><strong>94%</strong><span>contoh progres</span></div><svg viewBox="0 0 72 72" role="img" aria-label="Ilustrasi progres 94 persen"><circle cx="36" cy="36" r="29" class="ring-track"/><circle cx="36" cy="36" r="29" class="ring-value"/></svg></div>
-          <small>Visual pratinjau saja, bukan statistik aktual.</small>
-        </article>
-        <article class="showcase-card showcase-vote">
-          <span class="vote-count">↑ 128 dukungan contoh</span>
-          <strong>AC ruang kelas panas</strong>
-          <small>Contoh tiket · Fasilitas</small>
-        </article>
-        <span class="showcase-caption">Kartu tiket di atas hanya ilustrasi.</span>
+      <div class="hero-sea" aria-hidden="true">
+        <span class="hero-wave hero-wave-back"></span>
+        <svg class="hero-boat hero-boat-small" viewBox="0 0 80 62"><path fill="#fff" d="M39 4v38H12z"/><path fill="#e0f2fe" d="M43 14l22 28H43z"/><path fill="#0b1b3b" d="M4 46h72L64 60H18z"/></svg>
+        <svg class="hero-boat hero-boat-large" viewBox="0 0 80 62"><path fill="#fff" d="M39 4v38H12z"/><path fill="#e0f2fe" d="M43 14l22 28H43z"/><path fill="#0b1b3b" d="M4 46h72L64 60H18z"/></svg>
+        <svg class="hero-boat hero-canoe" viewBox="0 0 96 64"><path fill="#0b1b3b" d="M5 42c14 4 25 5 43 5s29-1 43-5c-5 12-15 18-23 18H28C20 60 10 54 5 42Z"/><path fill="#e0f2fe" d="M21 48c9 2 17 2 27 2s18 0 27-2l-5 7H26z"/><circle cx="48" cy="21" r="5" fill="#fff"/><path d="M48 27v13m-10-6 10-4 10 4m-22-9 24 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="hero-wave hero-wave-front"></span>
       </div>
     </section>
 
-    <section class="category-marquee" aria-label="Kategori aspirasi contoh">
-      <div class="marquee-row">
-        <div class="marquee-track">
-          {demoCategories.map((category) => <button class="category-chip" type="button" data-category-filter={category}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>{category}</button>)}
-          {demoCategories.map((category) => <span class="category-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>{category}</span>)}
-        </div>
-      </div>
-      <div class="marquee-row marquee-row-reverse">
-        <div class="marquee-track">
-          {demoCategories.slice().reverse().map((category) => <button class="category-chip category-chip-soft" type="button" data-category-filter={category}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{category}</button>)}
-          {demoCategories.slice().reverse().map((category) => <span class="category-chip category-chip-soft" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{category}</span>)}
-        </div>
-      </div>
-    </section>
-
-    <section class="section-shell container" id="alur" aria-labelledby="process-title">
-      <header class="section-heading">
-        <div><p class="eyebrow">JELAS DARI AWAL</p><h2 id="process-title">Gimana suaramu diproses?</h2></div>
-        <p class="section-note">Setiap laporan yang masuk diteruskan ke pengelola untuk ditinjau.</p>
-      </header>
-      <div class="simulation-card" id="ticket-simulation" data-step="0">
-        <div class="simulation-copy">
-          <span class="simulation-tag">SIMULASI INTERAKTIF</span>
-          <h3>Satu tiket, langkah yang jelas.</h3>
-          <p id="simulation-message" aria-live="polite">Coba lihat perjalanan contoh tiket dari awal sampai selesai.</p>
-          <button class="button button-primary" id="simulate-ticket" type="button">Simulasikan alur tiket <span aria-hidden="true">→</span></button>
-        </div>
-        <div class="simulation-flow">
-          <div class="simulation-progress" role="progressbar" aria-label="Progres simulasi alur tiket" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="simulation-progress"></span></div>
-          <ol class="simulation-steps">
-            <li data-sim-step="0"><span>01</span><strong>Terkirim</strong></li>
-            <li data-sim-step="1"><span>02</span><strong>Diverifikasi</strong></li>
-            <li data-sim-step="2"><span>03</span><strong>Ditindaklanjuti</strong></li>
-            <li data-sim-step="3"><span>04</span><strong>Selesai</strong></li>
-          </ol>
-          <span class="simulation-status" id="simulation-status">Contoh alur</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="workspace-section" aria-label="Contoh aspirasi dan formulir pengiriman">
+    <section class="workspace-section" aria-label="Papan suara dan formulir pengiriman">
       <div class="container workspace-grid">
-        <section class="aspirations-panel" id="aspirasi" aria-labelledby="aspirations-title">
+        <section class="aspirations-panel" id="papan" aria-labelledby="aspirations-title">
           <header class="section-heading">
-            <div><p class="eyebrow">BIAR KEBAYANG</p><h2 id="aspirations-title">Contoh aspirasi</h2></div>
+            <div><p class="eyebrow">SUARA MAHASISWA</p><h2 id="aspirations-title">Papan Suara</h2></div>
             <span class="demo-label">SEMUA DATA DI SINI SIMULASI</span>
           </header>
           <p class="panel-intro">Contoh ini hanya untuk menunjukkan tampilan tiket. Ini bukan aspirasi mahasiswa yang benar-benar dikirim.</p>
@@ -270,8 +223,59 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
               Sistem tidak menyimpan alamat IP pelapor. Platform hosting memproses metadata koneksi untuk proteksi spam. Laporan disimpan sampai dihapus manual oleh pengelola.
             </p>
           </section>
+          <section class="tracking-card" id="lacak" aria-labelledby="tracking-title">
+            <h2 id="tracking-title">Lacak Tiket</h2>
+            <p id="tracking-help">Masukkan kode tiket dari konfirmasi pengiriman untuk melihat status terakhir.</p>
+            <form id="ticket-tracking-form">
+              <label class="visually-hidden" for="tracking-code">Kode tiket</label>
+              <input id="tracking-code" name="code" type="text" maxlength="36" autocomplete="off" placeholder="Tempel kode tiket" required />
+              <button class="button button-primary" type="submit">Lacak</button>
+            </form>
+            <div class="tracking-result" id="tracking-result" aria-live="polite"></div>
+            <small>Jaga kerahasiaan kode tiket. Halaman ini hanya menampilkan status, bukan isi laporan.</small>
+          </section>
           <p class="security-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Isi laporan tetap bisa memuat petunjuk identitas. Bagikan hanya informasi yang relevan.</p>
         </aside>
+      </div>
+    </section>
+
+    <section class="category-marquee" aria-label="Kategori aspirasi contoh">
+      <div class="marquee-row">
+        <div class="marquee-track">
+          {demoCategories.map((category) => <button class="category-chip" type="button" data-category-filter={category}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>{category}</button>)}
+          {demoCategories.map((category) => <span class="category-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>{category}</span>)}
+        </div>
+      </div>
+      <div class="marquee-row marquee-row-reverse">
+        <div class="marquee-track">
+          {demoCategories.slice().reverse().map((category) => <button class="category-chip category-chip-soft" type="button" data-category-filter={category}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{category}</button>)}
+          {demoCategories.slice().reverse().map((category) => <span class="category-chip category-chip-soft" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{category}</span>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell container" id="alur" aria-labelledby="process-title">
+      <header class="section-heading">
+        <div><p class="eyebrow">JELAS DARI AWAL</p><h2 id="process-title">Gimana suaramu diproses?</h2></div>
+        <p class="section-note">Setiap laporan yang masuk diteruskan ke pengelola untuk ditinjau.</p>
+      </header>
+      <div class="simulation-card" id="ticket-simulation" data-step="0">
+        <div class="simulation-copy">
+          <span class="simulation-tag">SIMULASI INTERAKTIF</span>
+          <h3>Satu tiket, langkah yang jelas.</h3>
+          <p id="simulation-message" aria-live="polite">Coba lihat perjalanan contoh tiket dari awal sampai selesai.</p>
+          <button class="button button-primary" id="simulate-ticket" type="button">Simulasikan alur tiket <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="simulation-flow">
+          <div class="simulation-progress" role="progressbar" aria-label="Progres simulasi alur tiket" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="simulation-progress"></span></div>
+          <ol class="simulation-steps">
+            <li data-sim-step="0"><span>01</span><strong>Terkirim</strong></li>
+            <li data-sim-step="1"><span>02</span><strong>Diverifikasi</strong></li>
+            <li data-sim-step="2"><span>03</span><strong>Ditindaklanjuti</strong></li>
+            <li data-sim-step="3"><span>04</span><strong>Selesai</strong></li>
+          </ol>
+          <span class="simulation-status" id="simulation-status">Contoh alur</span>
+        </div>
       </div>
     </section>
 
@@ -318,7 +322,7 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
         <img class="brand-logo" src="/samas-logo.svg" alt="" width="40" height="40" />
         <span class="brand-copy"><strong>SAMAS</strong><small>samas.my.id · Sistem Aspirasi Mahasiswa</small></span>
       </a>
-      <nav class="footer-links" aria-label="Navigasi footer"><a href="#aspirasi">Contoh</a><a href="#statistik">Statistik</a><a href="#faq">FAQ</a><a href="/admin/login">Login pengelola</a></nav>
+      <nav class="footer-links" aria-label="Navigasi footer"><a href="#papan">Papan Suara</a><a href="#alur">Alur</a><a href="#lacak">Lacak tiket</a><a href="#faq">FAQ</a><a href="/admin/login">Login pengelola</a></nav>
       <a class="back-to-top" href="#beranda">Kembali ke atas ↑</a>
       <span class="footer-copy">© {new Date().getFullYear()} SAMAS · HIMA S1 Sistem Informasi</span>
     </div>

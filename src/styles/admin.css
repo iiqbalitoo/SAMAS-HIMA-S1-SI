@@ -109,6 +109,9 @@
 .admin-code-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px; border: 2px solid var(--ink); background: #f0f7ff; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 .admin-footer { padding-top: 22px; color: #354458; font-size: 11px; }
 .admin-link { color: #103796; font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+.admin-panel-heading { flex-wrap: wrap; }
+.admin-panel-heading .admin-inline-actions { align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.admin-panel-heading .admin-button { min-height: 42px; white-space: nowrap; }
 
 @media (max-width: 760px) {
   .admin-main { width: calc(100% - 24px); padding-top: 25px; }

@@ -70,9 +70,18 @@ const statusLabels: Record<string, string> = {
   <section class="admin-panel">
     <div class="admin-panel-heading">
       <h2>Antrean laporan</h2>
-      <button class="admin-button admin-button-secondary" id="notifications-toggle" type="button">
-        Notifikasi <span id="notification-count" class="admin-badge">Buka</span>
-      </button>
+      <div class="admin-inline-actions">
+        <a
+          class="admin-button admin-button-secondary"
+          href="/api/admin/reports/export"
+          aria-label="Unduh seluruh rekap laporan dan catatan tindak lanjut dalam format Excel"
+        >
+          Unduh rekap Excel
+        </a>
+        <button class="admin-button admin-button-secondary" id="notifications-toggle" type="button">
+          Notifikasi <span id="notification-count" class="admin-badge">Buka</span>
+        </button>
+      </div>
     </div>
     <div class="admin-panel-body">
       <div class="admin-toolbar">
