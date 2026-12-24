@@ -11,14 +11,6 @@ const reportTypes = [
   { id: "kekerasan", label: "Perundungan atau kekerasan" },
   { id: "lainnya", label: "Lainnya" },
 ];
-const demoReports = [
-  { code: "#0412", title: "AC ruang kelas terasa panas", category: "Fasilitas", status: "diproses", detail: "AC di beberapa ruang kelas terasa panas saat perkuliahan. Mahasiswa meminta pengecekan fasilitas." },
-  { code: "#0411", title: "Jadwal kuliah beririsan", category: "Akademik", status: "baru", detail: "Jadwal dua kelas berdekatan dan berisiko bertabrakan. Mahasiswa meminta jadwal ditinjau." },
-  { code: "#0410", title: "Info pencairan UKT belum jelas", category: "Beasiswa", status: "baru", detail: "Mahasiswa meminta informasi tahapan dan perkiraan waktu pencairan bantuan UKT." },
-  { code: "#0409", title: "Wi-Fi perpustakaan putus-putus", category: "Fasilitas", status: "diproses", detail: "Koneksi internet di perpustakaan beberapa kali terputus saat digunakan untuk belajar." },
-  { code: "#0408", title: "Tambah stop kontak ruang diskusi", category: "Kemahasiswaan", status: "selesai", detail: "Mahasiswa mengusulkan penambahan stop kontak di area ruang diskusi." },
-  { code: "#0407", title: "Transparansi seleksi beasiswa", category: "Beasiswa", status: "diproses", detail: "Mahasiswa meminta kriteria seleksi dan hasil beasiswa disampaikan dengan jelas." },
-];
 
 const appEnv = getAppEnv();
 let databaseReady = true;
@@ -136,7 +128,14 @@ const formNotice = !databaseReady
 
             <div class="anonymous-mode">
               <span>Mode Anonim<small>Identitas tidak diminta</small></span>
-              <span class="anonymous-switch" aria-hidden="true"><span></span></span>
+              <span class="anonymous-switch active" aria-hidden="true"><span></span></span>
+            </div>
+
+            <div class="identity-fields" hidden>
+              <label for="report-name">Nama <span aria-hidden="true">(opsional)</span></label>
+              <input id="report-name" name="name" type="text" maxlength="100" placeholder="Nama lengkap" />
+              <label for="report-contact">Kontak <span aria-hidden="true">(opsional)</span></label>
+              <input id="report-contact" name="contact" type="text" maxlength="100" placeholder="WA atau email" />
             </div>
 
             <form id="report-form" aria-describedby="form-notice" data-sitekey={appEnv.TURNSTILE_SITE_KEY ?? ""}>

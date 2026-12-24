@@ -185,6 +185,8 @@ if (form && result && widget && form.dataset.sitekey) {
           categoryId: formData.get("categoryId"),
           title: formData.get("title"),
           details: formData.get("details"),
+          name: formData.get("name"),
+          contact: formData.get("contact"),
           turnstileToken: token,
         }),
       });

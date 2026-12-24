@@ -1,0 +1,2 @@
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS name text;
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS contact text;

@@ -45,26 +45,32 @@ renderTickets();
 const anonymousSwitch =
   document.querySelector<HTMLElement>(".anonymous-switch");
 const anonymousKnob = anonymousSwitch?.querySelector<HTMLSpanElement>("span");
-let isAnonymous =
-  localStorage.getItem("samas.anonymous") === "true";
+const identityFields = document.querySelector<HTMLElement>(".identity-fields");
+let isAnonymous = localStorage.getItem("samas.anonymous") !== "false";
 
 if (anonymousSwitch && anonymousKnob) {
   anonymousSwitch.setAttribute("role", "switch");
   anonymousSwitch.setAttribute("aria-checked", String(isAnonymous));
-  anonymousSwitch.setAttribute("aria-label", "Aktifkan mode anonim");
-  if (isAnonymous) {
-    anonymousSwitch.classList.add("active");
-    anonymousKnob.style.transform = "translateX(100%)";
+  anonymousSwitch.setAttribute("aria-label", isAnonymous ? "Mode anonim aktif" : "Mode non-anonim (isi identitas)");
+  if (identityFields) identityFields.hidden = isAnonymous;
+  if (!isAnonymous) {
+    anonymousSwitch.classList.remove("active");
+    anonymousKnob.style.transform = "translateX(0)";
   }
 
   anonymousSwitch.addEventListener("click", () => {
     isAnonymous = !isAnonymous;
     localStorage.setItem("samas.anonymous", String(isAnonymous));
     anonymousSwitch.setAttribute("aria-checked", String(isAnonymous));
+    anonymousSwitch.setAttribute(
+      "aria-label",
+      isAnonymous ? "Mode anonim aktif" : "Mode non-anonim (isi identitas)",
+    );
     anonymousSwitch.classList.toggle("active", isAnonymous);
     anonymousKnob.style.transform = isAnonymous
-      ? "translateX(100%)"
+      ? "translateX(calc(100% - 6px))"
       : "translateX(0)";
+    if (identityFields) identityFields.hidden = isAnonymous;
   });
 }
     if (!prefersReducedMotion()) {

@@ -11,6 +11,8 @@ export const reportSubmissionSchema = z
     ]),
     title: z.string().trim().min(5).max(100),
     details: z.string().trim().min(20).max(3000),
+    name: z.string().trim().max(100).optional().nullable(),
+    contact: z.string().trim().max(100).optional().nullable(),
     turnstileToken: z.string().min(1).max(2048),
   })
   .strict();

@@ -108,13 +108,15 @@ export const POST: APIRoute = async ({ request }) => {
   await appEnv.DB.batch([
     appEnv.DB.prepare(
       `INSERT INTO reports
-        (id, category_id, title, details, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'baru', ?, ?)`,
+        (id, category_id, title, details, name, contact, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'baru', ?, ?)`,
     ).bind(
       reportId,
       parsed.data.categoryId,
       parsed.data.title,
       parsed.data.details,
+      parsed.data.name ?? null,
+      parsed.data.contact ?? null,
       now,
       now,
     ),
