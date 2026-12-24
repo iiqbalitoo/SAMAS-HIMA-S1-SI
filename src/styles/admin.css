@@ -117,3 +117,54 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
 }
+
+.admin-shell { background: var(--page); }
+.admin-header { border-bottom-color: rgba(11,27,59,.1); box-shadow: none; }
+.admin-header-inner { min-height: 48px; }
+.admin-header .brand { gap: 7px; }
+.admin-header .brand-logo { width: 32px; height: 32px; }
+.admin-header .brand-copy strong { font-size: 15px; }
+.admin-header .brand-copy small { font-size: 9px; }
+.admin-nav { gap: 4px; }
+.admin-nav a, .admin-nav button { min-height: 44px; padding-inline: 12px; font-size: 11px; }
+.admin-main { width: min(1024px, calc(100% - 32px)); padding-top: 28px; }
+.admin-topline { margin-bottom: 20px; }
+.admin-topline h1 { font-size: clamp(26px, 3vw, 32px); font-weight: 650; letter-spacing: -.03em; }
+.admin-topline p { font-size: 13px; }
+.admin-user { border-radius: 12px; background: var(--white); }
+.admin-cards { gap: 12px; margin-bottom: 18px; }
+.admin-stat, .admin-panel { border-radius: 16px; box-shadow: none; }
+.admin-stat { min-height: 104px; padding: 15px 17px; }
+.admin-stat strong { font-size: 28px; }
+.admin-panel { border-top: 8px solid var(--sky); }
+.admin-panel-heading { min-height: 56px; padding: 11px 16px; background: var(--page); }
+.admin-panel-heading h2 { font-size: 17px; font-weight: 650; }
+.admin-panel-body { padding: 16px; }
+.admin-control, .admin-select, .admin-input, .admin-textarea { border-radius: 12px; }
+.admin-button { min-height: 44px; padding-inline: 14px; font-size: 11px; box-shadow: none; }
+.admin-button:hover:not(:disabled) { box-shadow: none; }
+.admin-button-secondary { background: var(--white); }
+.admin-button-danger { box-shadow: none; }
+.admin-table th { background: var(--page); }
+.admin-table th, .admin-table td { padding: 12px 13px; }
+.admin-table tbody tr:hover { background: rgba(108,171,221,.08); }
+.admin-badge { min-height: 28px; padding-inline: 10px; }
+.admin-badge[data-status="baru"] { color: #075985; background: #e0f2fe; }
+.admin-badge[data-status="ditinjau"],
+.admin-badge[data-status="ditindaklanjuti"] { color: #16305f; background: #dceeff; }
+.admin-badge[data-status="selesai"] { color: #155e3b; background: #e6f4ea; }
+.admin-details, .admin-note, .admin-code-list { border-radius: 12px; }
+.admin-login-card { border-radius: 16px; box-shadow: none; }
+.admin-footer { padding-top: 12px; }
+
+@media (max-width: 760px) {
+  .admin-main { width: calc(100% - 28px); padding-top: 22px; }
+  .admin-header-inner { min-height: 0; }
+}
+
+@media (max-width: 520px) {
+  .admin-main { width: calc(100% - 24px); }
+  .admin-panel-heading, .admin-panel-body { padding-inline: 13px; }
+  .admin-table th, .admin-table td { padding: 10px 9px; }
+  .admin-button { min-height: 44px; }
+}

@@ -212,7 +212,7 @@ if (form && result && widget && form.dataset.sitekey) {
           : payload.error ?? "Laporan tidak dapat dikirim. Coba kembali.";
         if (window.turnstile && widgetId) window.turnstile.reset(widgetId);
         setToken("");
-        submitButton.textContent = "Kirim laporan";
+        submitButton.textContent = "Lempar ke Papan";
         return;
       }
 
@@ -253,7 +253,7 @@ if (form && result && widget && form.dataset.sitekey) {
       indicateFormError();
       if (window.turnstile && widgetId) window.turnstile.reset(widgetId);
       setToken("");
-      submitButton.textContent = "Kirim laporan";
+      submitButton.textContent = "Lempar ke Papan";
     } finally {
       form.removeAttribute("aria-busy");
     }

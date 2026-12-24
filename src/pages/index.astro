@@ -21,45 +21,14 @@ const demoReports = [
 ];
 
 const appEnv = getAppEnv();
-type ReportStats = {
-  total: number;
-  new_count: number;
-  progress_count: number;
-  avg_hours: number;
-};
 let databaseReady = true;
 let adminCount: { count: number } | null = null;
-let reportStats: ReportStats | null = null;
-let categoryStats: { results: { label: string; count: number }[] } = {
-  results: [],
-};
 try {
-  const [adminResult, reportResult, categoryResult] = await Promise.all([
-    appEnv.DB.prepare(
-      `SELECT COUNT(*)::int AS count FROM "user"
-       WHERE role IN ('admin', 'superadmin')
-         AND COALESCE(banned, FALSE) = FALSE`,
-    ).first<{ count: number }>(),
-    appEnv.DB.prepare(
-      `SELECT COUNT(*)::int AS total,
-              COUNT(*) FILTER (WHERE status = 'baru')::int AS new_count,
-              COUNT(*) FILTER (WHERE status IN ('ditinjau', 'ditindaklanjuti'))::int AS progress_count,
-              COALESCE(AVG(EXTRACT(EPOCH FROM (closed_at - created_at)) / 3600)
-                FILTER (WHERE closed_at IS NOT NULL), 0)::float8 AS avg_hours
-       FROM reports`,
-    ).first<ReportStats>(),
-    appEnv.DB.prepare(
-      `SELECT c.label, COUNT(r.id)::int AS count
-       FROM report_categories c
-       LEFT JOIN reports r ON r.category_id = c.id
-       WHERE c.active = TRUE
-       GROUP BY c.id, c.label, c.sort_order
-       ORDER BY c.sort_order`,
-    ).all<{ label: string; count: number }>(),
-  ]);
-  adminCount = adminResult;
-  reportStats = reportResult;
-  categoryStats = categoryResult;
+  adminCount = await appEnv.DB.prepare(
+    `SELECT COUNT(*)::int AS count FROM "user"
+     WHERE role IN ('admin', 'superadmin')
+       AND COALESCE(banned, FALSE) = FALSE`,
+  ).first<{ count: number }>();
 } catch (error) {
   databaseReady = false;
   console.error("Public homepage data could not be loaded.");
@@ -78,8 +47,6 @@ const formNotice = !databaseReady
     : activeAdminCount === 0
       ? "Pengiriman belum tersedia. Belum ada akun pengelola aktif."
       : "Jangan sertakan nama, nomor kontak, kata sandi, OTP, atau data pribadi yang tidak diperlukan.";
-const totalReports = reportStats?.total;
-const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item.count));
 ---
 
 <BaseLayout
@@ -88,35 +55,37 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
   bodyClass="page-frame"
 >
   <a class="skip-link" href="#utama">Lewati ke konten utama</a>
-  <header class="site-header">
+  <header class="site-header" id="top">
     <nav class="nav container" aria-label="Navigasi utama">
       <a class="brand" href="#beranda" aria-label="SAMAS, kembali ke beranda">
-        <img class="brand-logo" src="/samas-logo.svg" alt="" width="44" height="44" />
+        <img class="brand-logo" src="/samas-logo.svg" alt="" width="32" height="32" />
         <span class="brand-copy">
           <strong>SAMAS</strong>
-          <small>samas.my.id · HIMA SI</small>
+          <small>HIMA S1 Sistem Informasi</small>
         </span>
       </a>
       <div class="nav-links">
         <a href="#papan">Papan Suara</a>
         <a href="#alur">Alur</a>
         <a href="#lacak">Lacak Tiket</a>
-        <a href="#statistik">Statistik</a>
       </div>
       <div class="nav-actions">
-        <a class="button button-primary nav-cta" href="#form">Kirim suara</a>
-        <details class="mobile-nav">
-          <summary aria-label="Buka navigasi">Menu</summary>
-          <div class="mobile-nav-panel">
-            <a href="#papan">Papan Suara</a>
-            <a href="#alur">Alur</a>
-            <a href="#lacak">Lacak Tiket</a>
-            <a href="#statistik">Statistik</a>
-            <a href="#faq">FAQ</a>
-            <a href="/admin/login">Login pengelola</a>
-          </div>
-        </details>
+        <a class="button button-primary nav-cta" href="#kirim">Kirim Suara</a>
+        <button
+          class="mobile-nav-toggle"
+          id="mobile-nav-toggle"
+          type="button"
+          aria-label="Buka navigasi"
+          aria-expanded="false"
+          aria-controls="mobile-nav-panel"
+        >≡</button>
       </div>
+    </nav>
+    <nav class="mobile-nav-panel container" id="mobile-nav-panel" aria-label="Navigasi seluler" hidden>
+      <a href="#papan">Papan Suara</a>
+      <a href="#alur">Alur</a>
+      <a href="#lacak">Lacak Tiket</a>
+      <a href="/admin/login">Login pengelola</a>
     </nav>
   </header>
 
@@ -126,36 +95,25 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
       <span class="hero-cloud hero-cloud-two" aria-hidden="true"></span>
       <span class="hero-cloud hero-cloud-three" aria-hidden="true"></span>
       <svg class="hero-sun" viewBox="0 0 60 60" aria-hidden="true">
-        <circle cx="30" cy="30" r="24" fill="#e0f2fe" stroke="#6cabdd" stroke-width="2" />
+        <circle cx="30" cy="30" r="24" fill="#fff" />
         <circle class="pupil" cx="22" cy="26" r="3" fill="#0b1b3b" />
         <circle class="pupil" cx="38" cy="26" r="3" fill="#0b1b3b" />
         <path d="M20 35q10 10 20 0" fill="none" stroke="#0b1b3b" stroke-width="4" stroke-linecap="round" />
       </svg>
-      <span class="hero-decoration hero-decoration-plane" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
-      </span>
-      <span class="hero-decoration hero-decoration-star" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg>
-      </span>
       <div class="hero-copy">
         <h1 id="hero-title">Ada yang janggal di prodi?</h1>
         <p class="hero-description">Sampaikan. Boleh anonim.</p>
         <form class="hero-quick-form" id="quick-report">
           <svg id="quick-plane" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
           <label class="visually-hidden" for="quick-summary">Ringkasan singkat aspirasi</label>
-          <input id="quick-summary" type="text" maxlength="100" placeholder="Tulis keluhan singkat..." />
-          <button class="button button-primary" type="submit" aria-controls="form">Lanjut</button>
+          <input id="quick-summary" type="text" maxlength="80" placeholder="Tulis keluhan singkat..." />
+          <button class="button button-primary" type="submit" aria-controls="report-form">Lanjut</button>
         </form>
-        <p class="quick-report-message" id="quick-report-message" aria-live="polite">
-          Formulir tidak meminta nama atau kontakmu.
-        </p>
-        <div class="hero-footnote">
-          <span class="privacy-dot" aria-hidden="true"></span>
-          Isi aspirasi baru dikirim setelah kamu menekan tombol Kirim.
-        </div>
+        <p class="quick-report-message visually-hidden" id="quick-report-message" aria-live="polite"></p>
+        <p class="hero-tagline" id="alur">Sampaikan isu, pantau sampai tuntas.</p>
       </div>
 
-      <p class="sea-hint">Ketuk ombaknya, ada ikan.</p>
+      <p class="sea-hint">Ketuk lautnya, ada ikan</p>
       <button class="hero-sea" type="button" aria-label="Ketuk laut untuk melihat ikan berenang">
         <span class="hero-wave hero-wave-back"></span>
         <span class="hero-wave hero-wave-mid"></span>
@@ -170,25 +128,30 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
       <div class="container workspace-grid">
         <section class="aspirations-panel" id="papan" aria-labelledby="aspirations-title">
           <header class="section-heading">
-            <div><p class="eyebrow">SUARA MAHASISWA</p><h2 id="aspirations-title">Papan Suara</h2></div>
+            <h2 id="aspirations-title">Papan Suara</h2>
           </header>
           <p class="panel-intro">Daftar berikut berisi data contoh.</p>
           <div class="list-controls">
             <div class="filter-tabs" role="group" aria-label="Filter status tiket">
               <button type="button" data-status-filter="semua" aria-pressed="true">Semua</button>
               <button type="button" data-status-filter="baru" aria-pressed="false">Baru</button>
-              <button type="button" data-status-filter="diproses" aria-pressed="false">Diproses</button>
-              <button type="button" data-status-filter="selesai" aria-pressed="false">Selesai</button>
+              <button type="button" data-status-filter="diproses" aria-pressed="false">Dikawal</button>
+              <button type="button" data-status-filter="selesai" aria-pressed="false">Tuntas</button>
             </div>
             <label class="search-wrap"><span class="visually-hidden">Cari tiket berdasarkan judul atau kode</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="ticket-search" type="search" maxlength="80" placeholder="Cari judul atau #kode" /></label>
           </div>
           <ul class="ticket-list" id="ticket-list">
             {demoReports.map((report) => (
               <li class="ticket-item" data-category={report.category} data-status={report.status} data-code={report.code} data-title={report.title} data-detail={report.detail}>
-                <button class="ticket-open" type="button" aria-label={`Buka tiket ${report.code}: ${report.title}`}>
-                  <span class="ticket-code">{report.code}</span>
-                  <strong>{report.title}</strong>
-                  <span class="ticket-item-meta"><span>{report.category}</span></span>
+                <button class="ticket-open" type="button">
+                  <span class="ticket-open-copy">
+                    <span class="ticket-item-meta"><span class="ticket-code">{report.code}</span><span>{report.category}</span></span>
+                    <strong>{report.title}</strong>
+                  </span>
+                  <span class:list={["ticket-status", `ticket-status-${report.status}`]}>
+                    {report.status === "baru" ? "Baru" : report.status === "selesai" ? "Tuntas" : "Dikawal"}
+                  </span>
+                  <span class="ticket-open-arrow" aria-hidden="true">→</span>
                 </button>
               </li>
             ))}
@@ -197,19 +160,24 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
         </section>
 
         <aside class="form-column">
-          <section class="report-card" id="form" aria-labelledby="form-title">
+          <section class="report-card" id="kirim" aria-labelledby="form-title">
             <header class="form-heading">
-              <h2 id="form-title">Kirim aspirasi</h2>
+              <h2 id="form-title">Kirim Suara Baru</h2>
             </header>
             <div class="form-alert" role="status" id="form-notice" aria-live="polite">
               <span class="alert-icon" aria-hidden="true">i</span>
               <p>{formNotice}</p>
             </div>
 
+            <div class="anonymous-mode">
+              <span>Mode Anonim<small>Identitas tidak diminta</small></span>
+              <span class="anonymous-switch" aria-hidden="true"><span></span></span>
+            </div>
+
             <form id="report-form" aria-describedby="form-notice" data-sitekey={appEnv.TURNSTILE_SITE_KEY ?? ""}>
               <fieldset disabled={!formReady}>
                 <label for="report-type" id="report-type-label">
-                  Kategori <span aria-hidden="true">*</span>
+                  Kategori
                   <span class="visually-hidden" id="category-required-hint">Wajib dipilih.</span>
                 </label>
                 <div
@@ -226,16 +194,16 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
                   {reportTypes.map((type) => <option value={type.id}>{type.label}</option>)}
                 </select>
 
-                <label for="report-summary">Judul aspirasi <span aria-hidden="true">*</span></label>
+                <label for="report-summary">Judul Aspirasi <span aria-hidden="true">*</span></label>
                 <input id="report-summary" name="title" type="text" minlength="5" maxlength="100" placeholder="Ringkas inti aspirasimu" required />
 
-                <label for="report-detail">Ceritakan aspirasimu <span aria-hidden="true">*</span></label>
-                <textarea id="report-detail" name="details" rows="5" minlength="20" maxlength="3000" placeholder="Apa yang terjadi, dan perubahan apa yang kamu harapkan?" required aria-describedby="detail-hint"></textarea>
+                <label for="report-detail">Cerita singkatnya <span aria-hidden="true">*</span></label>
+                <textarea id="report-detail" name="details" rows="3" minlength="20" maxlength="3000" placeholder="Mata kuliah atau ruang mana, sejak kapan?" required aria-describedby="detail-hint"></textarea>
                 <p class="field-hint" id="detail-hint">20–3.000 karakter. Hindari menyertakan informasi pribadi.</p>
 
                 {formReady && <div id="turnstile-widget" class="turnstile-widget"></div>}
                 <button class="button button-primary button-submit" type="submit" disabled>
-                  {formReady ? "Kirim aspirasi" : "Pengiriman belum tersedia"} <span aria-hidden="true">→</span>
+                  {formReady ? "Lempar ke Papan" : "Pengiriman belum tersedia"} <span aria-hidden="true">→</span>
                 </button>
               </fieldset>
             </form>
@@ -259,71 +227,15 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
       </div>
     </section>
 
-    <section class="section-shell container" id="alur" aria-labelledby="process-title">
-      <header class="section-heading">
-        <h2 id="process-title">Alur laporan</h2>
-        <p class="section-note">Pengelola meninjau laporan sebelum menindaklanjutinya.</p>
-      </header>
-      <div class="simulation-card" id="ticket-simulation" data-step="0">
-        <div class="simulation-copy">
-          <p id="simulation-message" aria-live="polite">Lihat tahapan penanganan laporan.</p>
-          <button class="button button-primary" id="simulate-ticket" type="button">Jalankan simulasi <span aria-hidden="true">→</span></button>
-        </div>
-        <div class="simulation-flow">
-          <div class="simulation-progress" role="progressbar" aria-label="Progres alur laporan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="simulation-progress"></span></div>
-          <ol class="simulation-steps">
-            <li data-sim-step="0"><span>01</span><strong>Terkirim</strong></li>
-            <li data-sim-step="1"><span>02</span><strong>Diverifikasi</strong></li>
-            <li data-sim-step="2"><span>03</span><strong>Ditindaklanjuti</strong></li>
-            <li data-sim-step="3"><span>04</span><strong>Selesai</strong></li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <section class="section-shell container stats-section" id="statistik" aria-labelledby="stats-title">
-      <header class="section-heading">
-        <h2 id="stats-title">Statistik laporan</h2>
-        <p class="section-note">Data dari laporan yang tersimpan di SAMAS.</p>
-      </header>
-      <div class="stats-grid">
-        <article class="stat-card stat-card-primary"><span>Total aspirasi masuk</span><strong>{totalReports === undefined ? "–" : totalReports.toLocaleString("id-ID")}</strong><small>{databaseReady ? "tercatat di sistem" : "statistik belum tersedia"}</small></article>
-        <article class="stat-card"><span>Menunggu ditinjau</span><strong>{reportStats ? reportStats.new_count : "–"}</strong><small>laporan berstatus baru</small></article>
-        <article class="stat-card"><span>Sedang diproses</span><strong>{reportStats ? reportStats.progress_count : "–"}</strong><small>sedang ditinjau atau ditindaklanjuti</small></article>
-        <article class="stat-card"><span>Rata-rata penyelesaian</span><strong>{reportStats ? reportStats.avg_hours.toFixed(1) : "–"}{reportStats && <small> jam</small>}</strong><small>untuk laporan yang selesai</small></article>
-      </div>
-      <div class="category-chart">
-        <div class="chart-heading"><div><span class="eyebrow">SEBARAN LAPORAN</span><h3>Topik yang disampaikan</h3></div><span class="chart-legend"><i aria-hidden="true"></i> Jumlah laporan</span></div>
-        <ul class="chart-list">
-          {categoryStats.results.length === 0 ? <li class="chart-unavailable">{databaseReady ? "Belum ada kategori laporan untuk ditampilkan." : "Statistik kategori belum dapat dimuat."}</li> : categoryStats.results.map((item) => (
-            <li class="chart-row">
-              <span>{item.label}</span><span class="chart-bar-track"><span class="chart-bar" style={`--bar-width:${Math.round((item.count / maxCategoryCount) * 100)}%`}></span></span><strong>{item.count}</strong>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <section class="section-shell container faq-section" id="faq" aria-labelledby="faq-title">
-      <header class="section-heading">
-        <h2 id="faq-title">Pertanyaan umum</h2>
-      </header>
-      <div class="faq-list">
-        <details class="faq-item"><summary>Apakah laporannya benar-benar anonim?<span aria-hidden="true"></span></summary><p>Formulir SAMAS tidak meminta nama atau kontak, dan aplikasi tidak menyimpan alamat IP bersama laporan. Namun, isi cerita bisa saja mengandung petunjuk identitas—hindari informasi pribadi yang tidak diperlukan.</p></details>
-        <details class="faq-item"><summary>Berapa lama laporan ditindaklanjuti?<span aria-hidden="true"></span></summary><p>Waktu tindak lanjut berbeda tergantung topik dan pihak yang perlu dihubungi. Pengelola akan memperbarui status saat laporan ditinjau atau selesai.</p></details>
-        <details class="faq-item"><summary>Bagaimana cara melihat perkembangan tiket?<span aria-hidden="true"></span></summary><p>Simpan kode tiket dari konfirmasi pengiriman, lalu masukkan di bagian Lacak Tiket.</p></details>
-        <details class="faq-item"><summary>Bisa mengedit atau membatalkan laporan?<span aria-hidden="true"></span></summary><p>Belum tersedia fitur edit atau pembatalan mandiri. Jika perlu mengoreksi laporan, hubungi pengelola dengan menyebut kode tiket dan jelaskan perubahan yang dibutuhkan.</p></details>
-      </div>
-    </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer camo">
     <div class="container footer-inner">
       <a class="brand footer-brand" href="#beranda" aria-label="SAMAS, kembali ke beranda">
         <img class="brand-logo" src="/samas-logo.svg" alt="" width="40" height="40" />
         <span class="brand-copy"><strong>SAMAS</strong><small>samas.my.id · Sistem Aspirasi Mahasiswa</small></span>
       </a>
-      <nav class="footer-links" aria-label="Navigasi footer"><a href="#papan">Papan Suara</a><a href="#alur">Alur</a><a href="#lacak">Lacak tiket</a><a href="#faq">FAQ</a><a href="/admin/login">Login pengelola</a></nav>
+      <nav class="footer-links" aria-label="Navigasi footer"><a href="#papan">Papan Suara</a><a href="#alur">Alur</a><a href="#lacak">Lacak tiket</a><a href="#kirim">Kirim Suara</a><a href="/admin/login">Login pengelola</a></nav>
       <a class="back-to-top" href="#beranda">Kembali ke atas ↑</a>
       <span class="footer-copy">© {new Date().getFullYear()} SAMAS · HIMA S1 Sistem Informasi <span class="footer-credit">by <strong>iqb</strong></span></span>
     </div>

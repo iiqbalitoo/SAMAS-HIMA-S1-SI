@@ -95,7 +95,9 @@ for (const item of ticketItems) {
           ? 3
           : item.dataset.status === "diproses"
             ? 2
-            : 0;
+            : item.dataset.status === "ditinjau"
+              ? 1
+              : 0;
       for (const step of dialogTimelineSteps) {
         const index = Number(step.dataset.ticketStep);
         step.classList.toggle("timeline-done", index < activeStep);
@@ -106,93 +108,37 @@ for (const item of ticketItems) {
   );
 }
 
-const simulation = document.querySelector<HTMLElement>("#ticket-simulation");
-const simulationButton =
-  document.querySelector<HTMLButtonElement>("#simulate-ticket");
-const simulationProgress =
-  document.querySelector<HTMLElement>("#simulation-progress");
-const simulationProgressTrack =
-  document.querySelector<HTMLElement>(".simulation-progress");
-const simulationMessage =
-  document.querySelector<HTMLElement>("#simulation-message");
-const simulationSteps = Array.from(
-  document.querySelectorAll<HTMLElement>("[data-sim-step]"),
-);
-simulationSteps[0]?.classList.add("is-active");
-const simulationMessages = [
-  "Laporan diterima.",
-  "Pengelola memeriksa isi laporan.",
-  "Laporan diteruskan ke pihak terkait.",
-  "Status diperbarui setelah ditindaklanjuti.",
-];
+const mobileMenuToggle =
+  document.querySelector<HTMLButtonElement>("#mobile-nav-toggle");
+const mobileMenu = document.querySelector<HTMLElement>("#mobile-nav-panel");
 
-simulationButton?.addEventListener("click", async () => {
-  if (
-    !simulation ||
-    !simulationProgress ||
-    !simulationProgressTrack ||
-    !simulationMessage
-  ) {
-    return;
-  }
+mobileMenuToggle?.addEventListener("click", () => {
+  if (!mobileMenu) return;
+  const isExpanded = mobileMenuToggle.getAttribute("aria-expanded") === "true";
+  mobileMenu.hidden = isExpanded;
+  mobileMenuToggle.setAttribute("aria-expanded", String(!isExpanded));
+  mobileMenuToggle.setAttribute(
+    "aria-label",
+    isExpanded ? "Buka navigasi" : "Tutup navigasi",
+  );
+});
 
-  simulationButton.disabled = true;
-  simulationButton.textContent = "Memproses…";
-  simulationProgress.style.width = "0%";
-  simulation.dataset.step = "0";
-  const reduceMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-
-  for (let step = 0; step < simulationSteps.length; step += 1) {
-    simulation.dataset.step = String(step);
-    const progressValue = Math.round(
-      (step / (simulationSteps.length - 1)) * 100,
-    );
-    simulationProgress.style.width = `${progressValue}%`;
-    simulationProgressTrack.setAttribute(
-      "aria-valuenow",
-      String(progressValue),
-    );
-    simulationMessage.textContent = simulationMessages[step];
-    simulationSteps.forEach((element, index) => {
-      element.classList.toggle("is-active", index <= step);
-    });
-    await new Promise((resolve) =>
-      window.setTimeout(resolve, reduceMotion ? 30 : 550),
-    );
-  }
-
-  simulation.dataset.step = "3";
-  simulationProgress.style.width = "100%";
-  simulationProgressTrack.setAttribute("aria-valuenow", "100");
-  simulationButton.disabled = false;
-  simulationButton.textContent = "Ulangi simulasi";
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !mobileMenu || mobileMenu.hidden) return;
+  mobileMenu.hidden = true;
+  mobileMenuToggle?.setAttribute("aria-expanded", "false");
+  mobileMenuToggle?.setAttribute("aria-label", "Buka navigasi");
+  mobileMenuToggle?.focus();
 });
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(
-  ".mobile-nav-panel a",
+  "#mobile-nav-panel a",
 )) {
   link.addEventListener("click", () => {
-    const menu = link.closest("details");
-    if (menu) menu.open = false;
+    if (mobileMenu) mobileMenu.hidden = true;
+    mobileMenuToggle?.setAttribute("aria-expanded", "false");
+    mobileMenuToggle?.setAttribute("aria-label", "Buka navigasi");
   });
-}
-
-const chart = document.querySelector<HTMLElement>(".category-chart");
-if (chart && "IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        chart.classList.add("is-visible");
-        observer.disconnect();
-      }
-    },
-    { threshold: 0.2 },
-  );
-  observer.observe(chart);
-} else {
-  chart?.classList.add("is-visible");
 }
 
 const quickReportForm =
@@ -237,7 +183,7 @@ quickReportForm?.addEventListener("submit", (event) => {
       "Kamu bisa langsung melanjutkan dan mengisi formulir aspirasi.";
   }
 
-  document.querySelector("#form")?.scrollIntoView({
+  document.querySelector("#kirim")?.scrollIntoView({
     behavior: prefersReducedMotion() ? "instant" : "smooth",
     block: "start",
   });
@@ -264,78 +210,79 @@ quickReportForm?.addEventListener("submit", (event) => {
     }
   }
 
-  const sun = document.querySelector<SVGElement>(".hero-sun");
-  const sunPupils = Array.from(
-    document.querySelectorAll<SVGElement>(".hero-sun .pupil"),
-  );
-  if (sun && sunPupils.length > 0) {
-    let latestPointer = { x: 0, y: 0 };
-    let pendingFrame = 0;
-    document.addEventListener(
-      "pointermove",
-      (event) => {
-        if (
-          prefersReducedMotion() ||
-          window.matchMedia("(pointer: coarse)").matches
-        ) {
-          return;
-        }
+  reportSummary?.focus({ preventScroll: true });
+});
 
-        latestPointer = { x: event.clientX, y: event.clientY };
-        if (pendingFrame) return;
-        pendingFrame = window.requestAnimationFrame(() => {
-          pendingFrame = 0;
-          const bounds = sun.getBoundingClientRect();
-          const centerX = bounds.left + bounds.width / 2;
-          const centerY = bounds.top + bounds.height / 2;
-          const offsetX = Math.max(-2.5, Math.min(2.5, (latestPointer.x - centerX) / 18));
-          const offsetY = Math.max(-2.5, Math.min(2.5, (latestPointer.y - centerY) / 18));
-          for (const pupil of sunPupils) {
-            pupil.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
-          }
-        });
-      },
-      { passive: true },
-    );
+const sun = document.querySelector<SVGElement>(".hero-sun");
+const sunPupils = Array.from(
+  document.querySelectorAll<SVGElement>(".hero-sun .pupil"),
+);
+if (sun && sunPupils.length > 0) {
+  let latestPointer = { x: 0, y: 0 };
+  let pendingFrame = 0;
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (
+        prefersReducedMotion() ||
+        window.matchMedia("(pointer: coarse)").matches
+      ) {
+        return;
+      }
+
+      latestPointer = { x: event.clientX, y: event.clientY };
+      if (pendingFrame) return;
+      pendingFrame = window.requestAnimationFrame(() => {
+        pendingFrame = 0;
+        const bounds = sun.getBoundingClientRect();
+        const centerX = bounds.left + bounds.width / 2;
+        const centerY = bounds.top + bounds.height / 2;
+        const offsetX = Math.max(-2.5, Math.min(2.5, (latestPointer.x - centerX) / 18));
+        const offsetY = Math.max(-2.5, Math.min(2.5, (latestPointer.y - centerY) / 18));
+        for (const pupil of sunPupils) {
+          pupil.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+        }
+      });
+    },
+    { passive: true },
+  );
+}
+
+const heroSea = document.querySelector<HTMLButtonElement>(".hero-sea");
+heroSea?.addEventListener("click", (event) => {
+  const fish = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  fish.setAttribute("viewBox", "0 0 52 32");
+  fish.setAttribute("aria-hidden", "true");
+  fish.classList.add("sea-fish");
+  const body = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  body.setAttribute("d", "M4 16c8-11 24-11 33 0-9 11-25 11-33 0Zm33 0 11-9v18z");
+  body.setAttribute("fill", "#0b1b3b");
+  const eye = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  eye.setAttribute("cx", "14");
+  eye.setAttribute("cy", "14");
+  eye.setAttribute("r", "1.5");
+  eye.setAttribute("fill", "#fff");
+  fish.append(body, eye);
+
+  const seaBounds = heroSea.getBoundingClientRect();
+  fish.style.left = `${Math.max(8, Math.min(event.clientX - seaBounds.left, seaBounds.width - 52))}px`;
+  fish.style.top = `${Math.max(8, Math.min(event.clientY - seaBounds.top, seaBounds.height - 32))}px`;
+  heroSea.append(fish);
+  if (prefersReducedMotion()) {
+    window.setTimeout(() => fish.remove(), 650);
+    return;
   }
 
-  const heroSea = document.querySelector<HTMLButtonElement>(".hero-sea");
-  heroSea?.addEventListener("click", (event) => {
-    const fish = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    fish.setAttribute("viewBox", "0 0 52 32");
-    fish.setAttribute("aria-hidden", "true");
-    fish.classList.add("sea-fish");
-    const body = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    body.setAttribute("d", "M4 16c8-11 24-11 33 0-9 11-25 11-33 0Zm33 0 11-9v18z");
-    body.setAttribute("fill", "#0b1b3b");
-    const eye = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    eye.setAttribute("cx", "14");
-    eye.setAttribute("cy", "14");
-    eye.setAttribute("r", "1.5");
-    eye.setAttribute("fill", "#fff");
-    fish.append(body, eye);
-
-    const seaBounds = heroSea.getBoundingClientRect();
-    fish.style.left = `${Math.max(8, Math.min(event.clientX - seaBounds.left, seaBounds.width - 52))}px`;
-    fish.style.top = `${Math.max(8, Math.min(event.clientY - seaBounds.top, seaBounds.height - 32))}px`;
-    heroSea.append(fish);
-    if (prefersReducedMotion()) {
-      window.setTimeout(() => fish.remove(), 650);
-      return;
-    }
-
-    const swim = fish.animate(
-      [
-        { opacity: 0, transform: "translateX(0) scale(.8)" },
-        { opacity: 1, transform: "translateX(28px) scale(1)", offset: 0.2 },
-        { opacity: 1, transform: "translateX(76px) scale(1)" },
-        { opacity: 0, transform: "translateX(94px) scale(.9)" },
-      ],
-      { duration: 980, easing: "ease-out" },
-    );
-    swim.addEventListener("finish", () => fish.remove(), { once: true });
-  });
-  reportSummary?.focus({ preventScroll: true });
+  const swim = fish.animate(
+    [
+      { opacity: 0, transform: "translateX(0) scale(.8)" },
+      { opacity: 1, transform: "translateX(28px) scale(1)", offset: 0.2 },
+      { opacity: 1, transform: "translateX(76px) scale(1)" },
+      { opacity: 0, transform: "translateX(94px) scale(.9)" },
+    ],
+    { duration: 980, easing: "ease-out" },
+  );
+  swim.addEventListener("finish", () => fish.remove(), { once: true });
 });
 
 type TicketStatus = "baru" | "ditinjau" | "ditindaklanjuti" | "selesai";
