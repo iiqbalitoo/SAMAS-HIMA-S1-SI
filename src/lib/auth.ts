@@ -10,7 +10,16 @@ import type { AppEnv } from "./types";
 
 const MIN_SECRET_LENGTH = 32;
 
-export function createAuth(env: AppEnv, allowSignUp = false) {
+export interface ResetPasswordEmailResult {
+  success: boolean;
+  error?: string;
+}
+
+export function createAuth(
+  env: AppEnv,
+  allowSignUp = false,
+  onResetPasswordEmailResult?: (result: ResetPasswordEmailResult) => void,
+) {
   if (env.BETTER_AUTH_SECRET.length < MIN_SECRET_LENGTH) {
     throw new Error("BETTER_AUTH_SECRET must contain at least 32 characters.");
   }
@@ -35,12 +44,23 @@ export function createAuth(env: AppEnv, allowSignUp = false) {
       minPasswordLength: 14,
       maxPasswordLength: 128,
       sendResetPassword: async ({ user, url }) => {
-        await sendEmail(
-          env,
-          [user.email],
-          "Atur ulang kata sandi akun HIMA SI",
-          `Halo ${user.name},\n\nGunakan tautan berikut untuk mengatur ulang kata sandi akun admin Anda:\n${url}\n\nJika Anda tidak meminta tautan ini, abaikan email ini.`,
-        );
+        try {
+          await sendEmail(
+            env,
+            [user.email],
+            "Atur ulang kata sandi akun HIMA SI",
+            `Halo ${user.name},\n\nGunakan tautan berikut untuk mengatur ulang kata sandi akun admin Anda:\n${url}\n\nJika Anda tidak meminta tautan ini, abaikan email ini.`,
+          );
+          onResetPasswordEmailResult?.({ success: true });
+        } catch (error) {
+          const reason =
+            error instanceof Error ? error.message : "Unknown email error.";
+          onResetPasswordEmailResult?.({ success: false, error: reason });
+          console.error("Password reset email failed.", {
+            reason,
+          });
+          throw error;
+        }
       },
     },
     session: {

@@ -41,7 +41,17 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: "Invalid request origin." }, 403);
   }
 
-  const authorization = await authorizeAdmin(request, appEnv, ["superadmin"]);
+  let resetEmailError: string | null = null;
+  const authorization = await authorizeAdmin(
+    request,
+    appEnv,
+    ["superadmin"],
+    (result) => {
+      resetEmailError = result.success
+        ? null
+        : result.error ?? "Email provider rejected the request.";
+    },
+  );
   if (authorization instanceof Response) return authorization;
 
   let input: unknown;
@@ -61,12 +71,43 @@ export const POST: APIRoute = async ({ request }) => {
       .first<{ id: string; email: string }>();
     if (!user) return json({ error: "Active admin account not found." }, 404);
 
-    await authorization.auth.api.requestPasswordReset({
-      body: {
-        email: user.email,
-        redirectTo: `${appEnv.APP_BASE_URL}/admin/reset-password`,
-      },
-    });
+    try {
+      await authorization.auth.api.requestPasswordReset({
+        body: {
+          email: user.email,
+          redirectTo: `${appEnv.APP_BASE_URL}/admin/reset-password`,
+        },
+      });
+      if (resetEmailError) throw new Error(resetEmailError);
+    } catch (error) {
+      const reason =
+        error instanceof Error ? error.message : "Unknown email error.";
+      console.error("Admin invitation email resend failed.", {
+        userId: user.id,
+        reason,
+      });
+      try {
+        await writeAudit(
+          appEnv,
+          authorization.user.id,
+          "admin.invite_resend_failed",
+          "user",
+          user.id,
+        );
+      } catch (auditError) {
+        console.error("Admin invitation failure audit write failed.", {
+          userId: user.id,
+          reason:
+            auditError instanceof Error
+              ? auditError.message
+              : "Unknown audit error.",
+        });
+      }
+      return json(
+        { error: `Password setup email failed. ${reason}` },
+        502,
+      );
+    }
     await writeAudit(
       appEnv,
       authorization.user.id,
@@ -144,6 +185,7 @@ export const POST: APIRoute = async ({ request }) => {
   });
 
   let inviteSent = true;
+  let inviteError = "";
   try {
     await authorization.auth.api.requestPasswordReset({
       body: {
@@ -151,11 +193,14 @@ export const POST: APIRoute = async ({ request }) => {
         redirectTo: `${appEnv.APP_BASE_URL}/admin/reset-password`,
       },
     });
+    if (resetEmailError) throw new Error(resetEmailError);
   } catch (error) {
     inviteSent = false;
+    inviteError =
+      error instanceof Error ? error.message : "Unknown email error.";
     console.error("Admin account created but invitation email failed.", {
       userId: created.user.id,
-      reason: error instanceof Error ? error.message : "Unknown email error.",
+      reason: inviteError,
     });
   }
 
@@ -175,7 +220,7 @@ export const POST: APIRoute = async ({ request }) => {
       inviteSent,
       message: inviteSent
         ? "Admin account created; password setup email sent."
-        : "Admin account created, but the password setup email failed. Retry the invitation from this page.",
+        : `Admin account created, but the password setup email failed. ${inviteError} Retry the invitation from this page.`,
     },
     201,
   );

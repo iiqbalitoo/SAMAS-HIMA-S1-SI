@@ -101,6 +101,7 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
         <a href="#papan">Papan Suara</a>
         <a href="#alur">Alur</a>
         <a href="#lacak">Lacak Tiket</a>
+        <a href="#statistik">Statistik</a>
       </div>
       <div class="nav-actions">
         <a class="button button-primary nav-cta" href="#form">Kirim suara</a>
@@ -111,6 +112,7 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
             <a href="#alur">Alur</a>
             <a href="#lacak">Lacak Tiket</a>
             <a href="#statistik">Statistik</a>
+            <a href="#faq">FAQ</a>
             <a href="/admin/login">Login pengelola</a>
           </div>
         </details>
@@ -120,6 +122,15 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
 
   <main id="utama">
     <section class="hero" id="beranda" aria-labelledby="hero-title">
+      <span class="hero-cloud hero-cloud-one" aria-hidden="true"></span>
+      <span class="hero-cloud hero-cloud-two" aria-hidden="true"></span>
+      <span class="hero-cloud hero-cloud-three" aria-hidden="true"></span>
+      <svg class="hero-sun" viewBox="0 0 60 60" aria-hidden="true">
+        <circle cx="30" cy="30" r="24" fill="#e0f2fe" stroke="#6cabdd" stroke-width="2" />
+        <circle class="pupil" cx="22" cy="26" r="3" fill="#0b1b3b" />
+        <circle class="pupil" cx="38" cy="26" r="3" fill="#0b1b3b" />
+        <path d="M20 35q10 10 20 0" fill="none" stroke="#0b1b3b" stroke-width="4" stroke-linecap="round" />
+      </svg>
       <span class="hero-decoration hero-decoration-plane" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
       </span>
@@ -130,7 +141,7 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
         <h1 id="hero-title">Ada yang janggal di prodi?</h1>
         <p class="hero-description">Sampaikan. Boleh anonim.</p>
         <form class="hero-quick-form" id="quick-report">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <svg id="quick-plane" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
           <label class="visually-hidden" for="quick-summary">Ringkasan singkat aspirasi</label>
           <input id="quick-summary" type="text" maxlength="100" placeholder="Tulis keluhan singkat..." />
           <button class="button button-primary" type="submit" aria-controls="form">Lanjut</button>
@@ -144,13 +155,15 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
         </div>
       </div>
 
-      <div class="hero-sea" aria-hidden="true">
+      <p class="sea-hint">Ketuk ombaknya, ada ikan.</p>
+      <button class="hero-sea" type="button" aria-label="Ketuk laut untuk melihat ikan berenang">
         <span class="hero-wave hero-wave-back"></span>
+        <span class="hero-wave hero-wave-mid"></span>
         <svg class="hero-boat hero-boat-small" viewBox="0 0 80 62"><path fill="#fff" d="M39 4v38H12z"/><path fill="#e0f2fe" d="M43 14l22 28H43z"/><path fill="#0b1b3b" d="M4 46h72L64 60H18z"/></svg>
         <svg class="hero-boat hero-boat-large" viewBox="0 0 80 62"><path fill="#fff" d="M39 4v38H12z"/><path fill="#e0f2fe" d="M43 14l22 28H43z"/><path fill="#0b1b3b" d="M4 46h72L64 60H18z"/></svg>
         <svg class="hero-boat hero-canoe" viewBox="0 0 96 64"><path fill="#0b1b3b" d="M5 42c14 4 25 5 43 5s29-1 43-5c-5 12-15 18-23 18H28C20 60 10 54 5 42Z"/><path fill="#e0f2fe" d="M21 48c9 2 17 2 27 2s18 0 27-2l-5 7H26z"/><circle cx="48" cy="21" r="5" fill="#fff"/><path d="M48 27v13m-10-6 10-4 10 4m-22-9 24 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="hero-wave hero-wave-front"></span>
-      </div>
+      </button>
     </section>
 
     <section class="workspace-section" aria-label="Papan suara dan formulir pengiriman">
@@ -195,7 +208,19 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
 
             <form id="report-form" aria-describedby="form-notice" data-sitekey={appEnv.TURNSTILE_SITE_KEY ?? ""}>
               <fieldset disabled={!formReady}>
-                <label for="report-type">Kategori <span aria-hidden="true">*</span></label>
+                <label for="report-type" id="report-type-label">
+                  Kategori <span aria-hidden="true">*</span>
+                  <span class="visually-hidden" id="category-required-hint">Wajib dipilih.</span>
+                </label>
+                <div
+                  class="report-category-chips"
+                  id="report-category-chips"
+                  role="group"
+                  aria-labelledby="report-type-label"
+                  aria-describedby="category-required-hint category-error"
+                  hidden
+                ></div>
+                <p class="field-error" id="category-error" aria-live="polite" hidden></p>
                 <select id="report-type" name="categoryId" required>
                   <option value="" selected>Pilih kategori</option>
                   {reportTypes.map((type) => <option value={type.id}>{type.label}</option>)}
@@ -316,7 +341,12 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
     <h2 id="dialog-title"></h2>
     <div class="dialog-meta"><span id="dialog-category"></span></div>
     <p id="dialog-detail"></p>
-    <ol class="dialog-timeline"><li class="timeline-done">Dikirim</li><li class="timeline-current">Ditinjau</li><li>Ditindaklanjuti</li></ol>
+    <ol class="dialog-timeline">
+      <li data-ticket-step="0">Dikirim</li>
+      <li data-ticket-step="1">Ditinjau</li>
+      <li data-ticket-step="2">Ditindaklanjuti</li>
+      <li data-ticket-step="3">Selesai</li>
+    </ol>
   </dialog>
 
   <script>

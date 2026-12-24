@@ -1,4 +1,5 @@
 import { createAuth } from "./auth";
+import type { ResetPasswordEmailResult } from "./auth";
 import { json } from "./security";
 import type { AdminRole, AppEnv, AuthenticatedUser } from "./types";
 
@@ -13,8 +14,9 @@ export async function authorizeAdmin(
   request: Request,
   env: AppEnv,
   allowedRoles: AdminRole[] = ["admin", "superadmin"],
+  onResetPasswordEmailResult?: (result: ResetPasswordEmailResult) => void,
 ): Promise<AdminAuthorization> {
-  const auth = createAuth(env);
+  const auth = createAuth(env, false, onResetPasswordEmailResult);
   const session = await auth.api.getSession({ headers: request.headers });
 
   if (!session) {

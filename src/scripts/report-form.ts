@@ -25,9 +25,95 @@ const toast = document.querySelector<HTMLElement>("#app-toast");
 const toastMessage = document.querySelector<HTMLElement>("#app-toast-message");
 const toastCopy = document.querySelector<HTMLButtonElement>("#toast-copy");
 const toastDismiss = document.querySelector<HTMLButtonElement>("#toast-dismiss");
+const categorySelect =
+  document.querySelector<HTMLSelectElement>("#report-type");
+const categoryLabel =
+  document.querySelector<HTMLElement>("#report-type-label");
+const categoryChipGroup =
+  document.querySelector<HTMLElement>("#report-category-chips");
+const categoryError =
+  document.querySelector<HTMLElement>("#category-error");
+const reportCard = form?.closest<HTMLElement>(".report-card");
+const categoryButtons: HTMLButtonElement[] = [];
+let toastTimeout: number | undefined;
+
+function indicateFormError(): void {
+  if (
+    !reportCard ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+
+  reportCard.animate(
+    [
+      { transform: "translateX(0)" },
+      { transform: "translateX(-5px)" },
+      { transform: "translateX(5px)" },
+      { transform: "translateX(-3px)" },
+      { transform: "translateX(0)" },
+    ],
+    { duration: 360, easing: "ease-in-out" },
+  );
+}
+
+if (
+  categorySelect &&
+  categoryLabel &&
+  categoryChipGroup &&
+  categorySelect.options.length > 1
+) {
+  for (const option of Array.from(categorySelect.options).slice(1)) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.textContent = option.textContent?.trim() ?? option.value;
+    chip.setAttribute(
+      "aria-pressed",
+      String(categorySelect.value === option.value),
+    );
+    categoryChipGroup.append(chip);
+    categoryButtons.push(chip);
+    chip.addEventListener("click", () => {
+      categorySelect.value = option.value;
+      categorySelect.dispatchEvent(
+        new Event("change", { bubbles: true }),
+      );
+    });
+  }
+
+  categorySelect.hidden = true;
+  categorySelect.required = false;
+  categoryChipGroup.hidden = false;
+  categoryLabel.addEventListener("click", (event) => {
+    event.preventDefault();
+    categoryButtons[0]?.focus();
+  });
+
+  const syncCategorySelection = () => {
+    for (const [index, option] of Array.from(categorySelect.options)
+      .slice(1)
+      .entries()) {
+      categoryButtons[index]?.setAttribute(
+        "aria-pressed",
+        String(categorySelect.value === option.value),
+      );
+    }
+
+    if (categoryError) {
+      categoryError.hidden = true;
+      categoryError.textContent = "";
+      categoryChipGroup.removeAttribute("aria-invalid");
+    }
+  };
+  categorySelect.addEventListener("change", syncCategorySelection);
+}
 
 toastDismiss?.addEventListener("click", () => {
-  if (toast) toast.hidden = true;
+  if (toast) {
+    toast.hidden = true;
+    toast.classList.remove("is-pop");
+  }
+  if (toastTimeout !== undefined) window.clearTimeout(toastTimeout);
 });
 
 if (form && result && widget && form.dataset.sitekey) {
@@ -74,8 +160,20 @@ if (form && result && widget && form.dataset.sitekey) {
     if (!token || !submitButton) return;
 
     const formData = new FormData(form);
+    if (categorySelect && !String(formData.get("categoryId") ?? "")) {
+      if (categoryError && categoryChipGroup) {
+        categoryError.textContent = "Pilih kategori untuk melanjutkan.";
+        categoryError.hidden = false;
+        categoryChipGroup.setAttribute("aria-invalid", "true");
+        categoryButtons[0]?.focus();
+      }
+      indicateFormError();
+      return;
+    }
+
     submitButton.disabled = true;
     submitButton.textContent = "Mengirim…";
+    form.setAttribute("aria-busy", "true");
     result.textContent = "Mengirim laporan dengan aman…";
 
     try {
@@ -99,6 +197,15 @@ if (form && result && widget && form.dataset.sitekey) {
       };
 
       if (!response.ok) {
+        const categoryFieldError = payload.fields?.find(
+          (field) => field.field === "categoryId",
+        );
+        if (categoryFieldError && categoryError && categoryChipGroup) {
+          categoryError.textContent = categoryFieldError.message;
+          categoryError.hidden = false;
+          categoryChipGroup.setAttribute("aria-invalid", "true");
+        }
+        indicateFormError();
         const fieldMessage = payload.fields?.[0]?.message;
         result.textContent = fieldMessage
           ? `${payload.error ?? "Laporan tidak dapat dikirim."} ${fieldMessage}`
@@ -131,12 +238,24 @@ if (form && result && widget && form.dataset.sitekey) {
           }
         };
         toast.hidden = false;
+        toast.classList.remove("is-pop");
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          window.requestAnimationFrame(() => toast.classList.add("is-pop"));
+        }
+        if (toastTimeout !== undefined) window.clearTimeout(toastTimeout);
+        toastTimeout = window.setTimeout(() => {
+          toast.hidden = true;
+          toast.classList.remove("is-pop");
+        }, 5000);
       }
     } catch {
       result.textContent = "Koneksi gagal. Laporan belum dapat dikirim; periksa koneksi lalu coba kembali.";
+      indicateFormError();
       if (window.turnstile && widgetId) window.turnstile.reset(widgetId);
       setToken("");
       submitButton.textContent = "Kirim laporan";
+    } finally {
+      form.removeAttribute("aria-busy");
     }
   });
 }

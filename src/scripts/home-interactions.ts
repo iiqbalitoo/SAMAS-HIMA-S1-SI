@@ -8,6 +8,8 @@ const searchInput = document.querySelector<HTMLInputElement>("#ticket-search");
 const emptyMessage = document.querySelector<HTMLElement>("#empty-tickets");
 
 let selectedStatus = "semua";
+const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function renderTickets(): void {
   const query = searchInput?.value.trim().toLocaleLowerCase("id-ID") ?? "";
@@ -39,6 +41,23 @@ for (const button of statusButtons) {
       );
     }
     renderTickets();
+    if (!prefersReducedMotion()) {
+      ticketItems
+        .filter((item) => !item.hidden)
+        .forEach((item, index) => {
+          item.animate(
+            [
+              { opacity: 0, transform: "translateY(12px)" },
+              { opacity: 1, transform: "translateY(0)" },
+            ],
+            {
+              duration: 340,
+              delay: index * 36,
+              easing: "cubic-bezier(.22, 1, .36, 1)",
+            },
+          );
+        });
+    }
   });
 }
 
@@ -49,6 +68,9 @@ const dialogCode = document.querySelector<HTMLElement>("#dialog-code");
 const dialogTitle = document.querySelector<HTMLElement>("#dialog-title");
 const dialogCategory = document.querySelector<HTMLElement>("#dialog-category");
 const dialogDetail = document.querySelector<HTMLElement>("#dialog-detail");
+const dialogTimelineSteps = Array.from(
+  document.querySelectorAll<HTMLElement>("[data-ticket-step]"),
+);
 
 for (const item of ticketItems) {
   item.querySelector<HTMLButtonElement>(".ticket-open")?.addEventListener(
@@ -68,6 +90,17 @@ for (const item of ticketItems) {
       dialogTitle.textContent = item.dataset.title ?? "Aspirasi";
       dialogCategory.textContent = item.dataset.category ?? "";
       dialogDetail.textContent = item.dataset.detail ?? "";
+      const activeStep =
+        item.dataset.status === "selesai"
+          ? 3
+          : item.dataset.status === "diproses"
+            ? 2
+            : 0;
+      for (const step of dialogTimelineSteps) {
+        const index = Number(step.dataset.ticketStep);
+        step.classList.toggle("timeline-done", index < activeStep);
+        step.classList.toggle("timeline-current", index === activeStep);
+      }
       dialog.showModal();
     },
   );
@@ -166,6 +199,7 @@ const quickReportForm =
   document.querySelector<HTMLFormElement>("#quick-report");
 const quickSummary =
   document.querySelector<HTMLInputElement>("#quick-summary");
+const quickPlane = document.querySelector<SVGElement>("#quick-plane");
 const quickMessage =
   document.querySelector<HTMLElement>("#quick-report-message");
 const reportSummary =
@@ -176,6 +210,24 @@ quickReportForm?.addEventListener("submit", (event) => {
   const summary = quickSummary?.value.trim() ?? "";
   if (summary && reportSummary) {
     reportSummary.value = summary;
+    if (!prefersReducedMotion()) {
+      quickPlane?.animate(
+        [
+          { transform: "translate(0, 0) rotate(0) scale(1)" },
+          { transform: "translate(20px, -12px) rotate(12deg) scale(1.12)", offset: 0.45 },
+          { transform: "translate(0, 0) rotate(0) scale(1)" },
+        ],
+        { duration: 720, easing: "cubic-bezier(.22, 1, .36, 1)" },
+      );
+      reportSummary.classList.remove("summary-highlight");
+      window.requestAnimationFrame(() =>
+        reportSummary?.classList.add("summary-highlight"),
+      );
+      window.setTimeout(
+        () => reportSummary?.classList.remove("summary-highlight"),
+        1450,
+      );
+    }
     if (quickMessage) {
       quickMessage.textContent =
         "Ringkasan sudah disiapkan. Kamu bisa meninjaunya sebelum mengirim.";
@@ -186,10 +238,102 @@ quickReportForm?.addEventListener("submit", (event) => {
   }
 
   document.querySelector("#form")?.scrollIntoView({
-    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "instant"
-      : "smooth",
+    behavior: prefersReducedMotion() ? "instant" : "smooth",
     block: "start",
+  });
+
+  const headline = document.querySelector<HTMLElement>("#hero-title");
+  if (headline && !prefersReducedMotion()) {
+    const text = headline.textContent?.trim() ?? "";
+    if (text) {
+      const words = text.split(/\s+/);
+      headline.setAttribute("aria-label", text);
+      const fragment = document.createDocumentFragment();
+      for (const [index, word] of words.entries()) {
+        const animatedWord = document.createElement("span");
+        animatedWord.className = "headline-word";
+        animatedWord.setAttribute("aria-hidden", "true");
+        animatedWord.style.setProperty("--word-delay", `${index * 0.08}s`);
+        animatedWord.textContent = word;
+        fragment.append(animatedWord);
+        if (index < words.length - 1) {
+          fragment.append(document.createTextNode(" "));
+        }
+      }
+      headline.replaceChildren(fragment);
+    }
+  }
+
+  const sun = document.querySelector<SVGElement>(".hero-sun");
+  const sunPupils = Array.from(
+    document.querySelectorAll<SVGElement>(".hero-sun .pupil"),
+  );
+  if (sun && sunPupils.length > 0) {
+    let latestPointer = { x: 0, y: 0 };
+    let pendingFrame = 0;
+    document.addEventListener(
+      "pointermove",
+      (event) => {
+        if (
+          prefersReducedMotion() ||
+          window.matchMedia("(pointer: coarse)").matches
+        ) {
+          return;
+        }
+
+        latestPointer = { x: event.clientX, y: event.clientY };
+        if (pendingFrame) return;
+        pendingFrame = window.requestAnimationFrame(() => {
+          pendingFrame = 0;
+          const bounds = sun.getBoundingClientRect();
+          const centerX = bounds.left + bounds.width / 2;
+          const centerY = bounds.top + bounds.height / 2;
+          const offsetX = Math.max(-2.5, Math.min(2.5, (latestPointer.x - centerX) / 18));
+          const offsetY = Math.max(-2.5, Math.min(2.5, (latestPointer.y - centerY) / 18));
+          for (const pupil of sunPupils) {
+            pupil.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+          }
+        });
+      },
+      { passive: true },
+    );
+  }
+
+  const heroSea = document.querySelector<HTMLButtonElement>(".hero-sea");
+  heroSea?.addEventListener("click", (event) => {
+    const fish = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    fish.setAttribute("viewBox", "0 0 52 32");
+    fish.setAttribute("aria-hidden", "true");
+    fish.classList.add("sea-fish");
+    const body = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    body.setAttribute("d", "M4 16c8-11 24-11 33 0-9 11-25 11-33 0Zm33 0 11-9v18z");
+    body.setAttribute("fill", "#0b1b3b");
+    const eye = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    eye.setAttribute("cx", "14");
+    eye.setAttribute("cy", "14");
+    eye.setAttribute("r", "1.5");
+    eye.setAttribute("fill", "#fff");
+    fish.append(body, eye);
+
+    const seaBounds = heroSea.getBoundingClientRect();
+    fish.style.left = `${Math.max(8, Math.min(event.clientX - seaBounds.left, seaBounds.width - 52))}px`;
+    fish.style.top = `${Math.max(8, Math.min(event.clientY - seaBounds.top, seaBounds.height - 32))}px`;
+    heroSea.append(fish);
+    if (prefersReducedMotion()) {
+      window.setTimeout(() => fish.remove(), 650);
+      return;
+    }
+
+    const swim = fish.animate(
+      [
+        { opacity: 0, transform: "translateX(0) scale(.8)" },
+        { opacity: 1, transform: "translateX(28px) scale(1)", offset: 0.2 },
+        { opacity: 1, transform: "translateX(76px) scale(1)" },
+        { opacity: 0, transform: "translateX(94px) scale(.9)" },
+      ],
+      { duration: 980, easing: "ease-out" },
+    );
+    swim.addEventListener("finish", () => fish.remove(), { once: true });
   });
   reportSummary?.focus({ preventScroll: true });
 });

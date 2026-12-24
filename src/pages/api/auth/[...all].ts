@@ -1,10 +1,12 @@
 import type { APIRoute } from "astro";
 import { getAppEnv } from "../../../lib/app-env";
 import { createAuth } from "../../../lib/auth";
+import { recordAdminLoginAudit } from "../../../lib/login-audit";
 import { json } from "../../../lib/security";
 
 export const ALL: APIRoute = async ({ request }) => {
-  const auth = createAuth(getAppEnv());
+  const appEnv = getAppEnv();
+  const auth = createAuth(appEnv);
   const path = new URL(request.url).pathname;
 
   if (path.startsWith("/api/auth/admin/")) {
@@ -18,5 +20,21 @@ export const ALL: APIRoute = async ({ request }) => {
     }
   }
 
-  return auth.handler(request);
+  const loginRequest =
+    request.method === "POST" && path === "/api/auth/sign-in/email"
+      ? request.clone()
+      : null;
+  const response = await auth.handler(request);
+
+  if (loginRequest) {
+    try {
+      await recordAdminLoginAudit(appEnv, loginRequest, response);
+    } catch (error) {
+      console.error("Admin login audit write failed.", {
+        reason: error instanceof Error ? error.message : "Unknown audit error.",
+      });
+    }
+  }
+
+  return response;
 };

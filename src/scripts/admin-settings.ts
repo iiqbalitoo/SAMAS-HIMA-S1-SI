@@ -45,6 +45,12 @@ const usersMessage = document.querySelector<HTMLElement>("#users-message");
 const outboxBody = document.querySelector<HTMLTableSectionElement>("#email-outbox-body");
 const auditBody = document.querySelector<HTMLTableSectionElement>("#audit-log-body");
 const purgeButton = document.querySelector<HTMLButtonElement>("#purge-reports");
+const auditActionLabels: Record<string, string> = {
+  "admin.invite_resend_failed": "Kirim ulang undangan gagal",
+  "auth.login_failed": "Login gagal",
+  "auth.login_success": "Login berhasil",
+  "report.deleted": "Laporan dihapus",
+};
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -230,7 +236,7 @@ async function loadAudit(): Promise<void> {
       const row = document.createElement("tr");
       makeCell(row, new Date(event.created_at).toLocaleString("id-ID"));
       makeCell(row, event.actor_name ?? "Sistem");
-      makeCell(row, event.action);
+      makeCell(row, auditActionLabels[event.action] ?? event.action);
       makeCell(row, `${event.entity_type}${event.entity_id ? ` · ${event.entity_id}` : ""}`);
       makeCell(row, event.metadata_json);
       auditBody.append(row);

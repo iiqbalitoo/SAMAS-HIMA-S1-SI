@@ -7,6 +7,16 @@ interface UpdateResponse {
 
 const form = document.querySelector<HTMLFormElement>("#report-update-form");
 const message = document.querySelector<HTMLElement>("#report-update-message");
+const deleteForm = document.querySelector<HTMLFormElement>("#report-delete-form");
+const deleteConfirmation = document.querySelector<HTMLInputElement>(
+  "#report-delete-confirm",
+);
+const deleteButton = document.querySelector<HTMLButtonElement>(
+  "#report-delete-submit",
+);
+const deleteMessage = document.querySelector<HTMLElement>(
+  "#report-delete-message",
+);
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -38,5 +48,52 @@ form?.addEventListener("submit", async (event) => {
     message.dataset.kind = "error";
     message.textContent =
       error instanceof Error ? error.message : "Perubahan tidak dapat disimpan.";
+  }
+});
+
+deleteConfirmation?.addEventListener("input", () => {
+  const reportId = deleteForm?.dataset.reportId;
+  if (deleteButton && reportId) {
+    deleteButton.disabled = deleteConfirmation.value !== reportId;
+  }
+});
+
+deleteForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!deleteMessage || !deleteConfirmation || !deleteButton) return;
+
+  const reportId = deleteForm.dataset.reportId;
+  if (!reportId || deleteConfirmation.value !== reportId) {
+    deleteMessage.dataset.kind = "error";
+    deleteMessage.textContent = "Kode laporan tidak cocok.";
+    return;
+  }
+
+  deleteButton.disabled = true;
+  deleteMessage.textContent = "Menghapus laporan…";
+
+  try {
+    const response = await fetch(
+      `/api/admin/reports/${encodeURIComponent(reportId)}`,
+      {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ confirmation: deleteConfirmation.value }),
+      },
+    );
+    const payload = (await response.json()) as UpdateResponse;
+    if (!response.ok) {
+      throw new Error(payload.error ?? "Laporan tidak dapat dihapus.");
+    }
+
+    deleteMessage.dataset.kind = "success";
+    deleteMessage.textContent = "Laporan dihapus. Mengalihkan ke antrean…";
+    window.setTimeout(() => window.location.assign("/admin"), 500);
+  } catch (error) {
+    deleteMessage.dataset.kind = "error";
+    deleteMessage.textContent =
+      error instanceof Error ? error.message : "Laporan tidak dapat dihapus.";
+    deleteButton.disabled = deleteConfirmation.value !== reportId;
   }
 });

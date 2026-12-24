@@ -1,8 +1,14 @@
 import type { APIRoute } from "astro";
 import { getAppEnv } from "../../../../lib/app-env";
 import { authorizeAdmin } from "../../../../lib/guards";
+import { deleteReportWithAudit } from "../../../../lib/report-deletion";
 import { reportStatusSchema } from "../../../../lib/reports";
 import { json, sameOrigin } from "../../../../lib/security";
+import { z } from "zod";
+
+const deleteConfirmationSchema = z
+  .object({ confirmation: z.string().min(1).max(128) })
+  .strict();
 
 export const GET: APIRoute = async ({ request, params }) => {
   const appEnv = getAppEnv();
@@ -110,4 +116,41 @@ export const PATCH: APIRoute = async ({ request, params }) => {
 
   await appEnv.DB.batch(statements);
   return json({ ok: true, status: parsed.data.status });
+};
+
+export const DELETE: APIRoute = async ({ request, params }) => {
+  const appEnv = getAppEnv();
+  if (!sameOrigin(request, appEnv.APP_BASE_URL)) {
+    return json({ error: "Invalid request origin." }, 403);
+  }
+
+  const authorization = await authorizeAdmin(request, appEnv, ["superadmin"]);
+  if (authorization instanceof Response) return authorization;
+
+  const reportId = params.id;
+  if (!reportId) return json({ error: "Report not found." }, 404);
+
+  let input: unknown;
+  try {
+    input = await request.json();
+  } catch {
+    return json({ error: "Request body must be valid JSON." }, 400);
+  }
+
+  const parsed = deleteConfirmationSchema.safeParse(input);
+  if (!parsed.success || parsed.data.confirmation !== reportId) {
+    return json(
+      { error: "Type the exact report ID to confirm permanent deletion." },
+      400,
+    );
+  }
+
+  const deleted = await deleteReportWithAudit(
+    appEnv,
+    reportId,
+    authorization.user.id,
+  );
+  if (!deleted) return json({ error: "Report not found." }, 404);
+
+  return json({ ok: true });
 };
