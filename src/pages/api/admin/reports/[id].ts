@@ -4,11 +4,6 @@ import { authorizeAdmin } from "../../../../lib/guards";
 import { deleteReportWithAudit } from "../../../../lib/report-deletion";
 import { reportEditSchema, reportStatusSchema } from "../../../../lib/reports";
 import { json, sameOrigin } from "../../../../lib/security";
-import { z } from "zod";
-
-const deleteConfirmationSchema = z
-  .object({ confirmation: z.string().min(1).max(128) })
-  .strict();
 
 export const GET: APIRoute = async ({ request, params }) => {
   const appEnv = getAppEnv();
@@ -195,21 +190,6 @@ export const DELETE: APIRoute = async ({ request, params }) => {
 
   const reportId = params.id;
   if (!reportId) return json({ error: "Report not found." }, 404);
-
-  let input: unknown;
-  try {
-    input = await request.json();
-  } catch {
-    return json({ error: "Request body must be valid JSON." }, 400);
-  }
-
-  const parsed = deleteConfirmationSchema.safeParse(input);
-  if (!parsed.success || parsed.data.confirmation !== reportId) {
-    return json(
-      { error: "Type the exact report ID to confirm permanent deletion." },
-      400,
-    );
-  }
 
   const deleted = await deleteReportWithAudit(
     appEnv,

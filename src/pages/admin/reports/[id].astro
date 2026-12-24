@@ -197,38 +197,18 @@ const categories =
         </div>
         <div class="admin-panel-body">
           <p class="admin-alert admin-alert-warning">
-            Penghapusan bersifat permanen. Catatan internal dan notifikasi terkait juga akan dihapus.
+            Hanya superadmin yang dapat menghapus laporan. Penghapusan bersifat permanen; catatan internal dan notifikasi terkait juga akan dihapus.
           </p>
-          <form
-            id="report-delete-form"
-            data-report-id={report.id}
-            class="admin-form-grid"
-          >
-            <div class="admin-field admin-field-wide">
-              <label for="report-delete-confirm">
-                Ketik kode laporan <code>{report.id}</code> untuk mengonfirmasi
-              </label>
-              <input
-                class="admin-input"
-                id="report-delete-confirm"
-                name="confirmation"
-                type="text"
-                autocomplete="off"
-                spellcheck="false"
-                required
-              />
-            </div>
-            <div class="admin-inline-actions">
-              <button
-                class="admin-button admin-button-danger"
-                id="report-delete-submit"
-                type="submit"
-                disabled
-              >
-                Hapus permanen
-              </button>
-            </div>
-          </form>
+          <div class="admin-inline-actions">
+            <button
+              class="admin-button admin-button-danger"
+              id="report-delete-submit"
+              type="button"
+              data-report-id={report.id}
+            >
+              Hapus laporan
+            </button>
+          </div>
           <p class="admin-message" id="report-delete-message" role="status" aria-live="polite"></p>
         </div>
       </section>

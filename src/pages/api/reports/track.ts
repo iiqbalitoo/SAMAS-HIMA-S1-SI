@@ -1,13 +1,12 @@
 import type { APIRoute } from "astro";
 import { getAppEnv } from "../../../lib/app-env";
+import { normalizeReportCode } from "../../../lib/report-code";
 import { json } from "../../../lib/security";
 
-const ticketCodePattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
 export const GET: APIRoute = async ({ request }) => {
-  const code = new URL(request.url).searchParams.get("code")?.trim() ?? "";
-  if (!ticketCodePattern.test(code)) {
+  const raw = new URL(request.url).searchParams.get("code") ?? "";
+  const code = normalizeReportCode(raw);
+  if (!code) {
     return json({ error: "Masukkan kode tiket yang valid." }, 400);
   }
 
@@ -17,7 +16,7 @@ export const GET: APIRoute = async ({ request }) => {
      FROM reports
      WHERE id = ?`,
   )
-    .bind(code.toLowerCase())
+    .bind(code)
     .first<{
       status: "baru" | "ditinjau" | "ditindaklanjuti" | "selesai";
       created_at: string;

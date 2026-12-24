@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { getAppEnv } from "../../lib/app-env";
 import { activeAdmins } from "../../lib/db";
 import { dispatchEmailOutbox } from "../../lib/notifications";
+import { generateReportCode } from "../../lib/report-code";
 import { reportSubmissionSchema } from "../../lib/reports";
 import { consumeSubmissionLimit, getClientIp, json, sameOrigin, verifyTurnstile } from "../../lib/security";
 
@@ -73,7 +74,7 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: "Secure submission is temporarily unavailable." }, 503);
   }
 
-  const reportId = crypto.randomUUID();
+  let reportId = generateReportCode();
   const now = new Date().toISOString();
   const outboxId = crypto.randomUUID();
 
@@ -81,6 +82,23 @@ export const POST: APIRoute = async ({ request }) => {
     const admins = await activeAdmins(appEnv);
     if (admins.length === 0) {
       return json({ error: "The reporting channel is not ready yet." }, 503);
+    }
+
+    let uniqueCodeFound = false;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const existing = await appEnv.DB.prepare(
+        "SELECT id FROM reports WHERE id = ?",
+      )
+        .bind(reportId)
+        .first<{ id: string }>();
+      if (!existing) {
+        uniqueCodeFound = true;
+        break;
+      }
+      reportId = generateReportCode();
+    }
+    if (!uniqueCodeFound) {
+      throw new Error("Could not allocate a unique report code.");
     }
 
     const category = await appEnv.DB.prepare(

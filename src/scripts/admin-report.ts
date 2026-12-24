@@ -10,10 +10,6 @@ const form = document.querySelector<HTMLFormElement>("#report-update-form");
 const message = document.querySelector<HTMLElement>("#report-update-message");
 const editForm = document.querySelector<HTMLFormElement>("#report-edit-form");
 const editMessage = document.querySelector<HTMLElement>("#report-edit-message");
-const deleteForm = document.querySelector<HTMLFormElement>("#report-delete-form");
-const deleteConfirmation = document.querySelector<HTMLInputElement>(
-  "#report-delete-confirm",
-);
 const deleteButton = document.querySelector<HTMLButtonElement>(
   "#report-delete-submit",
 );
@@ -99,25 +95,14 @@ editForm?.addEventListener("submit", async (event) => {
   }
 });
 
-deleteConfirmation?.addEventListener("input", () => {
-  const reportId = deleteForm?.dataset.reportId;
-  if (deleteButton && reportId) {
-    deleteButton.disabled = deleteConfirmation.value !== reportId;
-  }
-});
+deleteButton?.addEventListener("click", async () => {
+  if (!deleteMessage) return;
 
-deleteForm?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!deleteMessage || !deleteConfirmation || !deleteButton) return;
-
-  const reportId = deleteForm.dataset.reportId;
-  if (!reportId || deleteConfirmation.value !== reportId) {
-    deleteMessage.dataset.kind = "error";
-    deleteMessage.textContent = "Kode laporan tidak cocok.";
-    return;
-  }
+  const reportId = deleteButton.dataset.reportId;
+  if (!reportId) return;
 
   deleteButton.disabled = true;
+  deleteMessage.dataset.kind = "";
   deleteMessage.textContent = "Menghapus laporan…";
 
   try {
@@ -125,9 +110,7 @@ deleteForm?.addEventListener("submit", async (event) => {
       `/api/admin/reports/${encodeURIComponent(reportId)}`,
       {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ confirmation: deleteConfirmation.value }),
       },
     );
     const payload = (await response.json()) as UpdateResponse;
@@ -142,6 +125,6 @@ deleteForm?.addEventListener("submit", async (event) => {
     deleteMessage.dataset.kind = "error";
     deleteMessage.textContent =
       error instanceof Error ? error.message : "Laporan tidak dapat dihapus.";
-    deleteButton.disabled = deleteConfirmation.value !== reportId;
+    deleteButton.disabled = false;
   }
 });
