@@ -982,9 +982,10 @@ button { cursor: pointer; }
   justify-content: flex-end;
   padding: 3px;
   border-radius: 999px;
-  background: var(--ink);
+  background: #d2d2d7;
+  border: 1px solid #b4b4b8;
 }
-.anonymous-switch.active { background: var(--blue); }
+.anonymous-switch.active { background: var(--blue); border-color: var(--blue); }
 .anonymous-switch > span {
   width: 20px;
   height: 20px;
