@@ -70,7 +70,10 @@ async function readResendError(response: Response): Promise<string> {
 function safeErrorText(value: unknown): string {
   if (typeof value !== "string") return "";
   return value
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email redacted]")
+    .replace(
+      /[A-Z0-9._%+-]+@([A-Z0-9.-]+\.[A-Z]{2,})/gi,
+      "[email redacted]@$1",
+    )
     .replace(/\bBearer\s+\S+/gi, "Bearer [credential redacted]")
     .replace(/\bre_[A-Za-z0-9_-]{20,}\b/g, "[credential redacted]")
     .replace(/[\r\n]+/g, " ")

@@ -71,7 +71,7 @@ Formulir publik baru aktif setelah Turnstile, Resend, dan setidaknya satu akun a
 
 ## Migrasi dan operasional
 
-- Migrasi PostgreSQL aktif berada di `migrations/postgres/`. Jalankan `npm run db:migrate` dari lingkungan tepercaya sebelum aplikasi pertama kali digunakan.
+- Migrasi PostgreSQL aktif berada di `migrations/postgres/`. `npm run build` (termasuk build Vercel) menjalankan migrasi yang belum diterapkan sebelum `astro build`; `npm run db:migrate` tetap tersedia untuk menjalankannya secara terpisah dari lingkungan tepercaya.
 - Skema D1 lama disimpan terpisah di `migrations/cloudflare/` hanya sebagai arsip untuk deployment lama; deployment Vercel tidak memakai Cloudflare D1.
 - Laporan tidak meminta identitas pelapor. Aplikasi tidak menyimpan alamat IP mentah bersama laporan; hosting dan proteksi spam tetap dapat memproses metadata koneksi untuk keamanan dan pembatasan frekuensi.
 - Retensi laporan dimulai dalam keadaan nonaktif. Superadmin dapat memilih batas 30, 90, atau 180 hari, lalu menjalankan penghapusan secara manual.

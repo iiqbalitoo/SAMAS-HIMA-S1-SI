@@ -73,85 +73,103 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: "Secure submission is temporarily unavailable." }, 503);
   }
 
-  const admins = await activeAdmins(appEnv);
-  if (admins.length === 0) {
-    return json({ error: "The reporting channel is not ready yet." }, 503);
-  }
-
-  const category = await appEnv.DB.prepare(
-    "SELECT id FROM report_categories WHERE id = ? AND active = TRUE",
-  )
-    .bind(parsed.data.categoryId)
-    .first<{ id: string }>();
-  if (!category) {
-    return json({ error: "This report category is not available." }, 400);
-  }
-
   const reportId = crypto.randomUUID();
   const now = new Date().toISOString();
   const outboxId = crypto.randomUUID();
-  const notificationStatements = admins.map((admin) =>
-    appEnv.DB.prepare(
-      `INSERT INTO notifications
-        (id, user_id, report_id, title, message, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    ).bind(
-      crypto.randomUUID(),
-      admin.id,
-      reportId,
-      "Laporan baru masuk",
-      `Laporan ${reportId} menunggu ditinjau.`,
-      now,
-    ),
-  );
 
-  await appEnv.DB.batch([
-    appEnv.DB.prepare(
-      `INSERT INTO reports
-        (id, category_id, title, details, name, contact, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, 'baru', ?, ?)`,
-    ).bind(
-      reportId,
-      parsed.data.categoryId,
-      parsed.data.title,
-      parsed.data.details,
-      parsed.data.name ?? null,
-      parsed.data.contact ?? null,
-      now,
-      now,
-    ),
-    ...notificationStatements,
-    appEnv.DB.prepare(
-      `INSERT INTO email_outbox
-        (id, event_type, payload_json, status, created_at)
-       VALUES (?, 'new_report', ?, 'queued', ?)`,
-    ).bind(outboxId, JSON.stringify({ reportId }), now),
-    appEnv.DB.prepare(
-      `INSERT INTO audit_log
-        (id, actor_user_id, action, entity_type, entity_id, metadata_json, created_at)
-       VALUES (?, NULL, 'report.created', 'report', ?, ?, ?)`,
-    ).bind(
-      crypto.randomUUID(),
-      reportId,
-      JSON.stringify({ categoryId: parsed.data.categoryId }),
-      now,
-    ),
-  ]);
+  try {
+    const admins = await activeAdmins(appEnv);
+    if (admins.length === 0) {
+      return json({ error: "The reporting channel is not ready yet." }, 503);
+    }
 
-  const emailSent = await dispatchEmailOutbox(appEnv, outboxId);
-  if (!emailSent) {
-    console.warn("Report was saved with an email notification pending.", { reportId });
+    const category = await appEnv.DB.prepare(
+      "SELECT id FROM report_categories WHERE id = ? AND active = TRUE",
+    )
+      .bind(parsed.data.categoryId)
+      .first<{ id: string }>();
+    if (!category) {
+      return json({ error: "This report category is not available." }, 400);
+    }
+
+    const notificationStatements = admins.map((admin) =>
+      appEnv.DB.prepare(
+        `INSERT INTO notifications
+          (id, user_id, report_id, title, message, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      ).bind(
+        crypto.randomUUID(),
+        admin.id,
+        reportId,
+        "Laporan baru masuk",
+        `Laporan ${reportId} menunggu ditinjau.`,
+        now,
+      ),
+    );
+
+    await appEnv.DB.batch([
+      appEnv.DB.prepare(
+        `INSERT INTO reports
+          (id, category_id, title, details, name, contact, status, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'baru', ?, ?)`,
+      ).bind(
+        reportId,
+        parsed.data.categoryId,
+        parsed.data.title,
+        parsed.data.details,
+        parsed.data.name ?? null,
+        parsed.data.contact ?? null,
+        now,
+        now,
+      ),
+      ...notificationStatements,
+      appEnv.DB.prepare(
+        `INSERT INTO email_outbox
+          (id, event_type, payload_json, status, created_at)
+         VALUES (?, 'new_report', ?, 'queued', ?)`,
+      ).bind(outboxId, JSON.stringify({ reportId }), now),
+      appEnv.DB.prepare(
+        `INSERT INTO audit_log
+          (id, actor_user_id, action, entity_type, entity_id, metadata_json, created_at)
+         VALUES (?, NULL, 'report.created', 'report', ?, ?, ?)`,
+      ).bind(
+        crypto.randomUUID(),
+        reportId,
+        JSON.stringify({ categoryId: parsed.data.categoryId }),
+        now,
+      ),
+    ]);
+
+    const emailSent = await dispatchEmailOutbox(appEnv, outboxId);
+    if (!emailSent) {
+      console.warn("Report was saved with an email notification pending.", { reportId });
+    }
+
+    return json(
+      {
+        ok: true,
+        reportId,
+        emailNotification: emailSent ? "sent" : "pending",
+        message: "Laporan diterima. Simpan kode laporan ini untuk referensi Anda.",
+      },
+      201,
+    );
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown database error.";
+    const code =
+      error && typeof error === "object" && "code" in error
+        ? String((error as { code?: unknown }).code ?? "")
+        : "";
+    console.error("Report submission failed while saving.", {
+      reportId,
+      code,
+      reason,
+    });
+    return json(
+      { error: "Laporan belum dapat disimpan. Coba lagi beberapa saat lagi." },
+      500,
+    );
   }
-
-  return json(
-    {
-      ok: true,
-      reportId,
-      emailNotification: emailSent ? "sent" : "pending",
-      message: "Laporan diterima. Simpan kode laporan ini untuk referensi Anda.",
-    },
-    201,
-  );
 };
 
 export const GET: APIRoute = async () =>

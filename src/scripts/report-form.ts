@@ -191,12 +191,20 @@ if (form && result && widget && form.dataset.sitekey) {
         }),
       });
 
-      const payload = (await response.json()) as {
+      const responseText = await response.text();
+      let payload: {
         error?: string;
         message?: string;
         reportId?: string;
         fields?: Array<{ field: string; message: string }>;
-      };
+      } = {};
+      if (responseText) {
+        try {
+          payload = JSON.parse(responseText) as typeof payload;
+        } catch {
+          payload = {};
+        }
+      }
 
       if (!response.ok) {
         const categoryFieldError = payload.fields?.find(
@@ -208,10 +216,14 @@ if (form && result && widget && form.dataset.sitekey) {
           categoryChipGroup.setAttribute("aria-invalid", "true");
         }
         indicateFormError();
+        const fallbackMessage =
+          response.status >= 500
+            ? "Server mengalami kendala saat menyimpan laporan. Coba lagi beberapa saat lagi."
+            : "Laporan tidak dapat dikirim. Coba kembali.";
         const fieldMessage = payload.fields?.[0]?.message;
         result.textContent = fieldMessage
           ? `${payload.error ?? "Laporan tidak dapat dikirim."} ${fieldMessage}`
-          : payload.error ?? "Laporan tidak dapat dikirim. Coba kembali.";
+          : payload.error ?? fallbackMessage;
         if (window.turnstile && widgetId) window.turnstile.reset(widgetId);
         setToken("");
         submitButton.textContent = "Lempar ke Papan";
