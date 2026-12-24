@@ -23,7 +23,7 @@ if (session?.user.role === "admin" || session?.user.role === "superadmin") {
     <h1>Login pengelola</h1>
     <p>Akses khusus admin dan superadmin. Semua akun wajib mengaktifkan MFA.</p>
 
-    <form id="admin-login-form">
+    <form id="admin-login-form" method="post" action="/api/auth/sign-in/email">
       <div class="admin-field">
         <label for="login-email">Email</label>
         <input class="admin-input" id="login-email" name="email" type="email" autocomplete="username" required />
@@ -45,7 +45,5 @@ if (session?.user.role === "admin" || session?.user.role === "superadmin") {
       <p class="admin-message" id="reset-request-message" role="status" aria-live="polite"></p>
     </form>
   </main>
-  <script>
-    import "../../scripts/admin-login";
-  </script>
+  <script src="../../scripts/admin-login.ts"></script>
 </BaseLayout>
