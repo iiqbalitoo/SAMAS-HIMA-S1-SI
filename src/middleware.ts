@@ -13,6 +13,7 @@ const contentSecurityPolicy = [
   "script-src 'self' https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "upgrade-insecure-requests",
+  "worker-src 'self' blob:",
 ].join("; ");
 
 export const onRequest = defineMiddleware(async ({ url }, next) => {

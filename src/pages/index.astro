@@ -64,14 +64,20 @@ try {
   databaseReady = false;
   console.error("Public homepage data could not be loaded.");
 }
-const formReady = Boolean(
-  databaseReady &&
-  appEnv.TURNSTILE_SITE_KEY &&
-  appEnv.TURNSTILE_SECRET_KEY &&
-  appEnv.RESEND_API_KEY &&
-  appEnv.RESEND_FROM &&
-  (adminCount?.count ?? 0) > 0,
+const turnstileConfigured = Boolean(
+  appEnv.TURNSTILE_SITE_KEY && appEnv.TURNSTILE_SECRET_KEY,
 );
+const activeAdminCount = adminCount?.count ?? 0;
+const formReady = Boolean(
+  databaseReady && turnstileConfigured && activeAdminCount > 0,
+);
+const formNotice = !databaseReady
+  ? "Data SAMAS belum dapat dimuat. Coba muat ulang halaman beberapa saat lagi."
+  : !turnstileConfigured
+    ? "Pengiriman belum tersedia. Verifikasi keamanan belum dikonfigurasi."
+    : activeAdminCount === 0
+      ? "Pengiriman belum tersedia. Belum ada akun pengelola aktif."
+      : "Jangan sertakan nama, nomor kontak, kata sandi, OTP, atau data pribadi yang tidak diperlukan.";
 const totalReports = reportStats?.total;
 const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item.count));
 ---
@@ -184,7 +190,7 @@ const maxCategoryCount = Math.max(1, ...categoryStats.results.map((item) => item
             </header>
             <div class="form-alert" role="status" id="form-notice" aria-live="polite">
               <span class="alert-icon" aria-hidden="true">i</span>
-              <p>{!databaseReady ? "Data SAMAS belum dapat dimuat. Coba muat ulang halaman beberapa saat lagi." : formReady ? "Jangan sertakan nama, nomor kontak, kata sandi, OTP, atau data pribadi yang tidak diperlukan." : "Pengiriman belum tersedia. Pengelola perlu menyiapkan verifikasi Turnstile, email, dan akun admin."}</p>
+              <p>{formNotice}</p>
             </div>
 
             <form id="report-form" aria-describedby="form-notice" data-sitekey={appEnv.TURNSTILE_SITE_KEY ?? ""}>
