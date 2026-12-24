@@ -42,36 +42,6 @@ for (const button of statusButtons) {
     }
 renderTickets();
 
-const anonymousSwitch =
-  document.querySelector<HTMLButtonElement>(".anonymous-switch");
-const anonymousKnob = anonymousSwitch?.querySelector<HTMLSpanElement>("span");
-const identityFields = document.querySelector<HTMLElement>(".identity-fields");
-let isAnonymous = localStorage.getItem("samas.anonymous") !== "false";
-
-function setAnonymousMode(value: boolean): void {
-  isAnonymous = value;
-  localStorage.setItem("samas.anonymous", String(isAnonymous));
-  if (!anonymousSwitch) return;
-  anonymousSwitch.classList.toggle("active", isAnonymous);
-  anonymousSwitch.setAttribute("aria-pressed", String(isAnonymous));
-  anonymousSwitch.setAttribute(
-    "aria-label",
-    isAnonymous ? "Mode anonim aktif" : "Mode non-anonim (isi identitas)",
-  );
-  if (anonymousKnob) {
-    anonymousKnob.style.transform = isAnonymous
-      ? "translateX(calc(100% - 6px))"
-      : "translateX(0)";
-  }
-  if (identityFields) identityFields.hidden = isAnonymous;
-}
-
-if (anonymousSwitch && anonymousKnob) {
-  setAnonymousMode(isAnonymous);
-  anonymousSwitch.addEventListener("click", () => {
-    setAnonymousMode(!isAnonymous);
-  });
-}
     if (!prefersReducedMotion()) {
       ticketItems
         .filter((item) => !item.hidden)
@@ -404,3 +374,34 @@ trackingForm?.addEventListener("submit", async (event) => {
 });
 
 renderTickets();
+
+const anonymousSwitch =
+  document.querySelector<HTMLButtonElement>(".anonymous-switch");
+const anonymousKnob = anonymousSwitch?.querySelector<HTMLSpanElement>("span");
+const identityFields = document.querySelector<HTMLElement>(".identity-fields");
+let isAnonymous = localStorage.getItem("samas.anonymous") !== "false";
+
+function setAnonymousMode(value: boolean): void {
+  isAnonymous = value;
+  localStorage.setItem("samas.anonymous", String(isAnonymous));
+  if (!anonymousSwitch) return;
+  anonymousSwitch.classList.toggle("active", isAnonymous);
+  anonymousSwitch.setAttribute("aria-pressed", String(isAnonymous));
+  anonymousSwitch.setAttribute(
+    "aria-label",
+    isAnonymous ? "Mode anonim aktif" : "Mode non-anonim (isi identitas)",
+  );
+  if (anonymousKnob) {
+    anonymousKnob.style.transform = isAnonymous
+      ? "translateX(calc(100% - 6px))"
+      : "translateX(0)";
+  }
+  if (identityFields) identityFields.hidden = isAnonymous;
+}
+
+if (anonymousSwitch && anonymousKnob) {
+  setAnonymousMode(isAnonymous);
+  anonymousSwitch.addEventListener("click", () => {
+    setAnonymousMode(!isAnonymous);
+  });
+}
