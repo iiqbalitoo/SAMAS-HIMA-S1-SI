@@ -3,10 +3,13 @@ export {};
 interface UpdateResponse {
   error?: string;
   status?: string;
+  edited?: boolean;
 }
 
 const form = document.querySelector<HTMLFormElement>("#report-update-form");
 const message = document.querySelector<HTMLElement>("#report-update-message");
+const editForm = document.querySelector<HTMLFormElement>("#report-edit-form");
+const editMessage = document.querySelector<HTMLElement>("#report-edit-message");
 const deleteForm = document.querySelector<HTMLFormElement>("#report-delete-form");
 const deleteConfirmation = document.querySelector<HTMLInputElement>(
   "#report-delete-confirm",
@@ -48,6 +51,51 @@ form?.addEventListener("submit", async (event) => {
     message.dataset.kind = "error";
     message.textContent =
       error instanceof Error ? error.message : "Perubahan tidak dapat disimpan.";
+  }
+});
+
+editForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!editMessage) return;
+  const reportId = editForm.dataset.reportId;
+  if (!reportId) return;
+
+  const values = new FormData(editForm);
+  editMessage.dataset.kind = "";
+  editMessage.textContent = "Menyimpan perubahan laporan…";
+
+  try {
+    const response = await fetch(
+      `/api/admin/reports/${encodeURIComponent(reportId)}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          categoryId: values.get("categoryId"),
+          title: values.get("title"),
+          details: values.get("details"),
+        }),
+      },
+    );
+
+    const payload = (await response.json()) as UpdateResponse;
+    if (!response.ok) {
+      throw new Error(payload.error ?? "Perubahan laporan tidak dapat disimpan.");
+    }
+    editMessage.dataset.kind = "success";
+    if (payload.edited === false) {
+      editMessage.textContent = "Tidak ada perubahan pada laporan.";
+      return;
+    }
+    editMessage.textContent = "Perubahan laporan tersimpan.";
+    window.setTimeout(() => window.location.reload(), 500);
+  } catch (error) {
+    editMessage.dataset.kind = "error";
+    editMessage.textContent =
+      error instanceof Error
+        ? error.message
+        : "Perubahan laporan tidak dapat disimpan.";
   }
 });
 

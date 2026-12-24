@@ -75,6 +75,7 @@ Formulir publik baru aktif setelah Turnstile, Resend, dan setidaknya satu akun a
 - Skema D1 lama disimpan terpisah di `migrations/cloudflare/` hanya sebagai arsip untuk deployment lama; deployment Vercel tidak memakai Cloudflare D1.
 - Laporan tidak meminta identitas pelapor. Aplikasi tidak menyimpan alamat IP mentah bersama laporan; hosting dan proteksi spam tetap dapat memproses metadata koneksi untuk keamanan dan pembatasan frekuensi.
 - Retensi laporan dimulai dalam keadaan nonaktif. Superadmin dapat memilih batas 30, 90, atau 180 hari, lalu menjalankan penghapusan secara manual.
+- Superadmin dapat mengedit topik, judul, dan isi laporan melalui halaman detail laporan; setiap perubahan tercatat sebagai audit `report.edited` tanpa menyimpan isi laporan di metadata audit.
 - Penghapusan satu laporan memerlukan superadmin dan konfirmasi dengan mengetik ID laporan. Catatan, notifikasi, dan item outbox terkait ikut dihapus; audit `report.deleted` yang tersisa hanya menyimpan status sebelumnya dan jumlah item outbox yang dibersihkan.
 - Audit login admin mencatat keberhasilan dan kegagalan tanpa menyimpan alamat email, kata sandi, atau alamat IP dalam metadata audit.
 - Email yang gagal dikirim dicatat di outbox dan dapat dicoba ulang oleh superadmin.

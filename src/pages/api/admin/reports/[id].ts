@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { getAppEnv } from "../../../../lib/app-env";
 import { authorizeAdmin } from "../../../../lib/guards";
 import { deleteReportWithAudit } from "../../../../lib/report-deletion";
-import { reportStatusSchema } from "../../../../lib/reports";
+import { reportEditSchema, reportStatusSchema } from "../../../../lib/reports";
 import { json, sameOrigin } from "../../../../lib/security";
 import { z } from "zod";
 
@@ -55,6 +55,72 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     return json({ error: "Request body must be valid JSON." }, 400);
   }
 
+  const reportId = params.id;
+  if (!reportId) return json({ error: "Report not found." }, 404);
+
+  const editParsed = reportEditSchema.safeParse(input);
+  if (editParsed.success) {
+    if (authorization.user.role !== "superadmin") {
+      return json({ error: "Only superadmin can edit report content." }, 403);
+    }
+
+    const category = await appEnv.DB.prepare(
+      "SELECT id FROM report_categories WHERE id = ?",
+    )
+      .bind(editParsed.data.categoryId)
+      .first<{ id: string }>();
+    if (!category) {
+      return json({ error: "This report category is not available." }, 400);
+    }
+
+    const currentReport = await appEnv.DB.prepare(
+      `SELECT category_id, title, details FROM reports WHERE id = ?`,
+    )
+      .bind(reportId)
+      .first<{ category_id: string; title: string; details: string }>();
+    if (!currentReport) return json({ error: "Report not found." }, 404);
+
+    const changedFields = (["categoryId", "title", "details"] as const).filter(
+      (field) => {
+        if (field === "categoryId") {
+          return currentReport.category_id !== editParsed.data.categoryId;
+        }
+        return currentReport[field] !== editParsed.data[field];
+      },
+    );
+    if (changedFields.length === 0) {
+      return json({ ok: true, edited: false, changedFields });
+    }
+
+    const now = new Date().toISOString();
+    await appEnv.DB.batch([
+      appEnv.DB.prepare(
+        `UPDATE reports
+         SET category_id = ?, title = ?, details = ?, updated_at = ?
+         WHERE id = ?`,
+      ).bind(
+        editParsed.data.categoryId,
+        editParsed.data.title,
+        editParsed.data.details,
+        now,
+        reportId,
+      ),
+      appEnv.DB.prepare(
+        `INSERT INTO audit_log
+          (id, actor_user_id, action, entity_type, entity_id, metadata_json, created_at)
+         VALUES (?, ?, 'report.edited', 'report', ?, ?, ?)`,
+      ).bind(
+        crypto.randomUUID(),
+        authorization.user.id,
+        reportId,
+        JSON.stringify({ fields: changedFields }),
+        now,
+      ),
+    ]);
+
+    return json({ ok: true, edited: true, changedFields });
+  }
+
   const parsed = reportStatusSchema.safeParse(input);
   if (!parsed.success) {
     return json({ error: "Invalid report update." }, 400);
@@ -63,7 +129,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
   const current = await appEnv.DB.prepare(
     "SELECT status FROM reports WHERE id = ?",
   )
-    .bind(params.id)
+    .bind(reportId)
     .first<{ status: string }>();
   if (!current) return json({ error: "Report not found." }, 404);
 
@@ -77,7 +143,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
       parsed.data.status,
       now,
       parsed.data.status === "selesai" ? now : null,
-      params.id,
+      reportId,
     ),
   ];
 
@@ -88,7 +154,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
          VALUES (?, ?, ?, ?, ?)`,
       ).bind(
         crypto.randomUUID(),
-        params.id,
+        reportId,
         authorization.user.id,
         parsed.data.note,
         now,
@@ -104,7 +170,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     ).bind(
       crypto.randomUUID(),
       authorization.user.id,
-      params.id,
+      reportId,
       JSON.stringify({
         previousStatus: current.status,
         status: parsed.data.status,

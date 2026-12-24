@@ -50,6 +50,8 @@ const auditActionLabels: Record<string, string> = {
   "auth.login_failed": "Login gagal",
   "auth.login_success": "Login berhasil",
   "report.deleted": "Laporan dihapus",
+  "report.edited": "Isi laporan diedit",
+  "report.updated": "Status laporan diperbarui",
 };
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {

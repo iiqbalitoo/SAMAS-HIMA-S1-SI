@@ -1,14 +1,16 @@
 import { z } from "zod";
 
+export const reportCategorySchema = z.enum([
+  "aspirasi",
+  "akademik",
+  "layanan",
+  "kekerasan",
+  "lainnya",
+]);
+
 export const reportSubmissionSchema = z
   .object({
-    categoryId: z.enum([
-      "aspirasi",
-      "akademik",
-      "layanan",
-      "kekerasan",
-      "lainnya",
-    ]),
+    categoryId: reportCategorySchema,
     title: z.string().trim().min(5).max(100),
     details: z.string().trim().min(20).max(3000),
     name: z.string().trim().max(100).optional().nullable(),
@@ -21,6 +23,14 @@ export const reportStatusSchema = z
   .object({
     status: z.enum(["baru", "ditinjau", "ditindaklanjuti", "selesai"]),
     note: z.string().trim().max(4000).optional(),
+  })
+  .strict();
+
+export const reportEditSchema = z
+  .object({
+    categoryId: reportCategorySchema,
+    title: z.string().trim().min(5).max(100),
+    details: z.string().trim().min(20).max(3000),
   })
   .strict();
 

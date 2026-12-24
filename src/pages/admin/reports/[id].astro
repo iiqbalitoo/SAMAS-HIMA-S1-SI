@@ -50,6 +50,15 @@ const user: AuthenticatedUser = {
   email: session.user.email,
   role: session.user.role,
 };
+
+const categories =
+  user.role === "superadmin"
+    ? (
+        await appEnv.DB.prepare(
+          `SELECT id, label FROM report_categories ORDER BY sort_order, label`,
+        ).all<{ id: string; label: string }>()
+      ).results
+    : [];
 ---
 
 <AdminLayout title="Detail laporan" user={user}>
@@ -69,6 +78,73 @@ const user: AuthenticatedUser = {
         <pre class="admin-details">{report.details}</pre>
       </div>
     </section>
+
+    {user.role === "superadmin" && (
+      <section class="admin-panel" aria-labelledby="report-edit-heading">
+        <div class="admin-panel-heading">
+          <h2 id="report-edit-heading">Edit isi laporan</h2>
+        </div>
+        <div class="admin-panel-body">
+          <p class="admin-alert">
+            Hanya superadmin yang dapat mengubah topik, judul, dan isi laporan. Perubahan tercatat di audit log.
+          </p>
+          <form
+            id="report-edit-form"
+            data-report-id={report.id}
+            class="admin-form-grid"
+          >
+            <div class="admin-field admin-field-wide">
+              <label for="report-edit-category">Topik</label>
+              <select
+                class="admin-select"
+                id="report-edit-category"
+                name="categoryId"
+                required
+              >
+                {categories.map((category) => (
+                  <option
+                    value={category.id}
+                    selected={category.id === report.category_id}
+                  >
+                    {category.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div class="admin-field admin-field-wide">
+              <label for="report-edit-title">Judul aspirasi</label>
+              <input
+                class="admin-input"
+                id="report-edit-title"
+                name="title"
+                type="text"
+                minlength="5"
+                maxlength="100"
+                autocomplete="off"
+                required
+                value={report.title}
+              />
+            </div>
+            <div class="admin-field admin-field-wide">
+              <label for="report-edit-details">Cerita singkatnya</label>
+              <textarea
+                class="admin-textarea"
+                id="report-edit-details"
+                name="details"
+                minlength="20"
+                maxlength="3000"
+                rows="8"
+                required
+              >{report.details}</textarea>
+            </div>
+            <div class="admin-inline-actions">
+              <button class="admin-button" type="submit">Simpan perubahan laporan</button>
+            </div>
+          </form>
+          <p class="admin-message" id="report-edit-message" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    )}
 
     <section class="admin-panel">
       <div class="admin-panel-heading"><h2>Tindak lanjut internal</h2></div>
