@@ -1,29 +1,13 @@
-interface SavedVote {
-  count: number;
-  selected: boolean;
-}
-
 const ticketItems = Array.from(
   document.querySelectorAll<HTMLLIElement>(".ticket-item"),
 );
 const statusButtons = Array.from(
   document.querySelectorAll<HTMLButtonElement>("[data-status-filter]"),
 );
-const categoryButtons = Array.from(
-  document.querySelectorAll<HTMLButtonElement>("[data-category-filter]"),
-);
 const searchInput = document.querySelector<HTMLInputElement>("#ticket-search");
 const emptyMessage = document.querySelector<HTMLElement>("#empty-tickets");
-const activeCategory = document.querySelector<HTMLElement>("#active-category");
-const activeCategoryLabel = document.querySelector<HTMLElement>(
-  "#active-category-label",
-);
-const demoStatus = document.querySelector<HTMLElement>("#demo-status");
-const voteStorageKey = "samas-demo-votes-v1";
 
 let selectedStatus = "semua";
-let selectedCategory = "";
-let savedVotes: Record<string, SavedVote> = {};
 
 function renderTickets(): void {
   const query = searchInput?.value.trim().toLocaleLowerCase("id-ID") ?? "";
@@ -32,25 +16,17 @@ function renderTickets(): void {
   for (const item of ticketItems) {
     const matchesStatus =
       selectedStatus === "semua" || item.dataset.status === selectedStatus;
-    const matchesCategory =
-      !selectedCategory || item.dataset.category === selectedCategory;
     const matchesQuery =
       !query ||
       `${item.dataset.title} ${item.dataset.code}`
         .toLocaleLowerCase("id-ID")
         .includes(query);
-    const visible = matchesStatus && matchesCategory && matchesQuery;
+    const visible = matchesStatus && matchesQuery;
     item.hidden = !visible;
     if (visible) visibleCount += 1;
   }
 
   if (emptyMessage) emptyMessage.hidden = visibleCount > 0;
-  if (activeCategory) activeCategory.hidden = !selectedCategory;
-  if (activeCategoryLabel) {
-    activeCategoryLabel.textContent = selectedCategory
-      ? `Kategori contoh: ${selectedCategory}`
-      : "";
-  }
 }
 
 for (const button of statusButtons) {
@@ -68,28 +44,9 @@ for (const button of statusButtons) {
 
 searchInput?.addEventListener("input", renderTickets);
 
-for (const button of categoryButtons) {
-  button.addEventListener("click", () => {
-    selectedCategory = button.dataset.categoryFilter ?? "";
-    renderTickets();
-    document.querySelector("#papan")?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-      block: "start",
-    });
-  });
-}
-
-document.querySelector("#clear-category")?.addEventListener("click", () => {
-  selectedCategory = "";
-  renderTickets();
-});
-
 const dialog = document.querySelector<HTMLDialogElement>("#ticket-dialog");
 const dialogCode = document.querySelector<HTMLElement>("#dialog-code");
 const dialogTitle = document.querySelector<HTMLElement>("#dialog-title");
-const dialogStatus = document.querySelector<HTMLElement>("#dialog-status");
 const dialogCategory = document.querySelector<HTMLElement>("#dialog-category");
 const dialogDetail = document.querySelector<HTMLElement>("#dialog-detail");
 
@@ -101,134 +58,17 @@ for (const item of ticketItems) {
         !dialog ||
         !dialogCode ||
         !dialogTitle ||
-        !dialogStatus ||
         !dialogCategory ||
         !dialogDetail
       ) {
         return;
       }
 
-      const state = item.dataset.status ?? "baru";
-      dialogCode.textContent = `${item.dataset.code ?? ""} · CONTOH TIKET`;
-      dialogTitle.textContent = item.dataset.title ?? "Contoh tiket";
+      dialogCode.textContent = item.dataset.code ?? "TIKET";
+      dialogTitle.textContent = item.dataset.title ?? "Aspirasi";
       dialogCategory.textContent = item.dataset.category ?? "";
       dialogDetail.textContent = item.dataset.detail ?? "";
-      dialogStatus.textContent =
-        state === "selesai" ? "Selesai" : state === "diproses" ? "Diproses" : "Baru";
-      dialogStatus.className = `status-pill ${
-        state === "selesai"
-          ? "status-done"
-          : state === "diproses"
-            ? "status-progress"
-            : "status-new"
-      }`;
       dialog.showModal();
-    },
-  );
-}
-
-function loadVotes(): void {
-  try {
-    const saved = window.localStorage.getItem(voteStorageKey);
-    if (!saved) return;
-    const parsed: unknown = JSON.parse(saved);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new Error("Format dukungan contoh tidak valid.");
-    }
-
-    for (const [code, value] of Object.entries(parsed)) {
-      if (
-        typeof value === "object" &&
-        value !== null &&
-        "count" in value &&
-        "selected" in value &&
-        typeof value.count === "number" &&
-        Number.isSafeInteger(value.count) &&
-        typeof value.selected === "boolean"
-      ) {
-        savedVotes[code] = {
-          count: value.count,
-          selected: value.selected,
-        };
-      }
-    }
-  } catch {
-    if (demoStatus) {
-      demoStatus.textContent =
-        "Dukungan contoh tidak dapat dibaca dari penyimpanan browser.";
-    }
-    savedVotes = {};
-  }
-}
-
-function renderVotes(): void {
-  for (const item of ticketItems) {
-    const button = item.querySelector<HTMLButtonElement>(".vote-button");
-    const number = button?.querySelector<HTMLElement>(".vote-number");
-    if (!button || !number) continue;
-
-    const code = item.dataset.code ?? "";
-    const vote = savedVotes[code];
-    number.textContent = String(
-      vote?.count ?? Number(item.dataset.votes ?? 0),
-    );
-    button.setAttribute("aria-pressed", String(vote?.selected ?? false));
-    button.setAttribute(
-      "aria-label",
-      `Dukungan contoh: ${number.textContent}; pilih untuk ${
-        vote?.selected ? "menghapus" : "menambah"
-      } dukungan`,
-    );
-  }
-}
-
-function saveVotes(): boolean {
-  try {
-    window.localStorage.setItem(voteStorageKey, JSON.stringify(savedVotes));
-    return true;
-  } catch {
-    if (demoStatus) {
-      demoStatus.textContent =
-        "Browser tidak mengizinkan menyimpan dukungan contoh. Perubahan tidak disimpan.";
-    }
-    return false;
-  }
-}
-
-loadVotes();
-renderVotes();
-
-for (const item of ticketItems) {
-  item.querySelector<HTMLButtonElement>(".vote-button")?.addEventListener(
-    "click",
-    (event) => {
-      event.stopPropagation();
-      const code = item.dataset.code ?? "";
-      const baseCount = Number(item.dataset.votes ?? 0);
-      const current = savedVotes[code] ?? {
-        count: baseCount,
-        selected: false,
-      };
-      const next = {
-        count: current.count + (current.selected ? -1 : 1),
-        selected: !current.selected,
-      };
-      savedVotes[code] = next;
-      if (!saveVotes()) {
-        savedVotes[code] = current;
-        return;
-      }
-
-      renderVotes();
-      if (demoStatus) {
-        demoStatus.textContent = next.selected
-          ? `Dukungan contoh untuk ${code} ditambahkan.`
-          : `Dukungan contoh untuk ${code} dihapus.`;
-      }
-
-      const button = item.querySelector<HTMLButtonElement>(".vote-button");
-      button?.classList.add("is-bouncing");
-      window.setTimeout(() => button?.classList.remove("is-bouncing"), 220);
     },
   );
 }
@@ -242,17 +82,15 @@ const simulationProgressTrack =
   document.querySelector<HTMLElement>(".simulation-progress");
 const simulationMessage =
   document.querySelector<HTMLElement>("#simulation-message");
-const simulationStatus =
-  document.querySelector<HTMLElement>("#simulation-status");
 const simulationSteps = Array.from(
   document.querySelectorAll<HTMLElement>("[data-sim-step]"),
 );
 simulationSteps[0]?.classList.add("is-active");
 const simulationMessages = [
-  "Tiket contoh sudah diterima dan mendapatkan kode.",
-  "Pengelola mengecek kategori dan isi laporan.",
-  "Laporan diteruskan ke pihak yang dapat membantu.",
-  "Status contoh diperbarui setelah tindak lanjut.",
+  "Laporan diterima.",
+  "Pengelola memeriksa isi laporan.",
+  "Laporan diteruskan ke pihak terkait.",
+  "Status diperbarui setelah ditindaklanjuti.",
 ];
 
 simulationButton?.addEventListener("click", async () => {
@@ -260,14 +98,13 @@ simulationButton?.addEventListener("click", async () => {
     !simulation ||
     !simulationProgress ||
     !simulationProgressTrack ||
-    !simulationMessage ||
-    !simulationStatus
+    !simulationMessage
   ) {
     return;
   }
 
   simulationButton.disabled = true;
-  simulationButton.textContent = "Simulasi berjalan…";
+  simulationButton.textContent = "Memproses…";
   simulationProgress.style.width = "0%";
   simulation.dataset.step = "0";
   const reduceMotion = window.matchMedia(
@@ -285,12 +122,6 @@ simulationButton?.addEventListener("click", async () => {
       String(progressValue),
     );
     simulationMessage.textContent = simulationMessages[step];
-    simulationStatus.textContent = [
-      "Terkirim · contoh",
-      "Diverifikasi · contoh",
-      "Ditindaklanjuti · contoh",
-      "Selesai · contoh",
-    ][step];
     simulationSteps.forEach((element, index) => {
       element.classList.toggle("is-active", index <= step);
     });
@@ -303,8 +134,7 @@ simulationButton?.addEventListener("click", async () => {
   simulationProgress.style.width = "100%";
   simulationProgressTrack.setAttribute("aria-valuenow", "100");
   simulationButton.disabled = false;
-  simulationButton.innerHTML =
-    'Ulangi simulasi <span aria-hidden="true">↻</span>';
+  simulationButton.textContent = "Ulangi simulasi";
 });
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(

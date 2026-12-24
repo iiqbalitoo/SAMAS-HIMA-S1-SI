@@ -59,7 +59,6 @@ const user: AuthenticatedUser = {
       <h1>{report.title}</h1>
       <p>{report.category} · Diterima {new Date(report.created_at).toLocaleString("id-ID")}</p>
     </div>
-    <span class="admin-badge" data-status={report.status}>{report.status}</span>
   </div>
 
   <div class="admin-section-stack">

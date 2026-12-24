@@ -78,10 +78,6 @@
 .admin-table a { color: #103796; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
 .admin-table a:hover { color: var(--blue); }
 .admin-badge { min-height: 29px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); color: var(--ink); background: var(--light-blue); font-size: 10px; font-weight: 800; white-space: nowrap; }
-.admin-badge[data-status="baru"] { background: #cfe4ff; }
-.admin-badge[data-status="ditinjau"] { background: #ffe6a8; }
-.admin-badge[data-status="ditindaklanjuti"] { background: #c4f0dc; }
-.admin-badge[data-status="selesai"] { color: var(--white); background: var(--blue); }
 .admin-message { min-height: 22px; margin: 12px 0 0; color: #25364b; font-size: 12px; }
 .admin-message[data-kind="error"] { color: #8d1b14; font-weight: 750; }
 .admin-message[data-kind="success"] { color: #135c39; font-weight: 750; }
