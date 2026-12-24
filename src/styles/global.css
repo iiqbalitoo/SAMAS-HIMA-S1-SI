@@ -974,27 +974,30 @@ button { cursor: pointer; }
 }
 
 .anonymous-switch {
-  width: 44px;
-  height: 26px;
+  width: 52px;
+  height: 44px;
   display: flex;
   align-items: center;
   flex: 0 0 auto;
   justify-content: flex-end;
-  padding: 3px;
+  padding: 4px;
   border-radius: 999px;
   background: #d2d2d7;
   border: 1px solid #b4b4b8;
+  cursor: pointer;
+  font: inherit;
 }
 .anonymous-switch.active { background: var(--blue); border-color: var(--blue); }
 .anonymous-switch > span {
   width: 20px;
   height: 20px;
+  flex: 0 0 auto;
   border-radius: 50%;
   background: var(--white);
   transform: translateX(0);
   transition: transform .2s var(--ease-smooth);
 }
-.anonymous-switch.active > span { transform: translateX(calc(100% - 6px)); }
+.anonymous-switch.active > span { transform: translateX(calc(100% - 8px)); }
 
 .page-frame .report-card form { padding: 0 20px 18px; }
 .page-frame .report-card fieldset { gap: 8px; }
