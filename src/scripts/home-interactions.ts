@@ -40,7 +40,33 @@ for (const button of statusButtons) {
         String(candidate === button),
       );
     }
-    renderTickets();
+renderTickets();
+
+const anonymousSwitch =
+  document.querySelector<HTMLElement>(".anonymous-switch");
+const anonymousKnob = anonymousSwitch?.querySelector<HTMLSpanElement>("span");
+let isAnonymous =
+  localStorage.getItem("samas.anonymous") === "true";
+
+if (anonymousSwitch && anonymousKnob) {
+  anonymousSwitch.setAttribute("role", "switch");
+  anonymousSwitch.setAttribute("aria-checked", String(isAnonymous));
+  anonymousSwitch.setAttribute("aria-label", "Aktifkan mode anonim");
+  if (isAnonymous) {
+    anonymousSwitch.classList.add("active");
+    anonymousKnob.style.transform = "translateX(100%)";
+  }
+
+  anonymousSwitch.addEventListener("click", () => {
+    isAnonymous = !isAnonymous;
+    localStorage.setItem("samas.anonymous", String(isAnonymous));
+    anonymousSwitch.setAttribute("aria-checked", String(isAnonymous));
+    anonymousSwitch.classList.toggle("active", isAnonymous);
+    anonymousKnob.style.transform = isAnonymous
+      ? "translateX(100%)"
+      : "translateX(0)";
+  });
+}
     if (!prefersReducedMotion()) {
       ticketItems
         .filter((item) => !item.hidden)

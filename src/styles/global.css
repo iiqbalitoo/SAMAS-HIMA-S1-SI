@@ -218,7 +218,7 @@ button { cursor: pointer; }
   .nav-links { gap: 14px; }
 }
 @media (max-width: 760px) {
-  .container { width: min(100% - 32px, 620px); }
+  .container { width: min(100% - 28px, 620px); }
   .site-header { top: 6px; padding-top: 6px; }
   .nav { min-height: 64px; padding: 8px 10px 8px 14px; }
   .nav-links { display: none; }
@@ -242,6 +242,7 @@ button { cursor: pointer; }
   .footer-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
   .back-to-top { grid-column: 2; grid-row: 1; }
   .footer-copy { grid-row: 3; }
+  input, select, textarea, button { font-size: 16px; }
 }
 @media (max-width: 480px) {
   .container { width: calc(100% - 24px); }
@@ -983,13 +984,16 @@ button { cursor: pointer; }
   border-radius: 999px;
   background: var(--ink);
 }
-
+.anonymous-switch.active { background: var(--blue); }
 .anonymous-switch > span {
   width: 20px;
   height: 20px;
   border-radius: 50%;
   background: var(--white);
+  transform: translateX(0);
+  transition: transform .2s var(--ease-smooth);
 }
+.anonymous-switch.active > span { transform: translateX(calc(100% - 6px)); }
 
 .page-frame .report-card form { padding: 0 20px 18px; }
 .page-frame .report-card fieldset { gap: 8px; }
