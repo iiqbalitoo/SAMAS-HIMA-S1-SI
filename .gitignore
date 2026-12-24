@@ -12,3 +12,7 @@ coverage/
 *.log
 __pycache__/
 *.py[cod]
+.neon
+
+.vercel
+.env*

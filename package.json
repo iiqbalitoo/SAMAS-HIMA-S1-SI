@@ -6,7 +6,7 @@
     "node": ">=22.19.0 <27"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node --env-file-if-exists=.env.local node_modules/astro/bin/astro.mjs dev",
     "build": "astro build",
     "check": "astro check",
     "test": "node --test",
@@ -14,13 +14,15 @@
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs"
   },
   "devDependencies": {
-    "@astrojs/vercel": "^12.0.3",
     "@astrojs/check": "^0.9.12",
+    "@astrojs/vercel": "^12.0.3",
     "@types/node": "^26.6.12",
     "astro": "^7.5.3",
     "typescript": "^6.0.3"
   },
   "dependencies": {
+    "@neon/config": "^1.19.0",
+    "@neon/env": "^2.1.32",
     "@neondatabase/serverless": "^1.2.2",
     "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
