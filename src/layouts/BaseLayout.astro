@@ -5,12 +5,14 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  bodyClass?: string;
 }
 
 const {
   title = "HIMA SI — Himpunan Mahasiswa Sistem Informasi",
   description = "Ruang kolaborasi, pengembangan, dan aspirasi mahasiswa S1 Sistem Informasi.",
-  noindex = false
+  noindex = false,
+  bodyClass = "",
 } = Astro.props;
 ---
 
@@ -20,12 +22,12 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b63c7" />
+    <meta name="theme-color" content="#1d4ed8" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
   </head>
-  <body>
+  <body class={bodyClass}>
     <slot />
   </body>
 </html>

@@ -21,6 +21,14 @@ declare global {
 const form = document.querySelector<HTMLFormElement>("#report-form");
 const result = document.querySelector<HTMLElement>("#submission-result");
 const widget = document.querySelector<HTMLElement>("#turnstile-widget");
+const toast = document.querySelector<HTMLElement>("#app-toast");
+const toastMessage = document.querySelector<HTMLElement>("#app-toast-message");
+const toastCopy = document.querySelector<HTMLButtonElement>("#toast-copy");
+const toastDismiss = document.querySelector<HTMLButtonElement>("#toast-dismiss");
+
+toastDismiss?.addEventListener("click", () => {
+  if (toast) toast.hidden = true;
+});
 
 if (form && result && widget && form.dataset.sitekey) {
   const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -102,7 +110,28 @@ if (form && result && widget && form.dataset.sitekey) {
       }
 
       form.hidden = true;
-      result.textContent = `${payload.message ?? "Laporan diterima."} Kode laporan: ${payload.reportId ?? "tersimpan"}.`;
+      const reportId = payload.reportId ?? "tersimpan";
+      result.classList.add("submission-success");
+      const confirmation = document.createElement("strong");
+      confirmation.textContent = payload.message ?? "Laporan diterima.";
+      const codeLabel = document.createElement("span");
+      codeLabel.textContent = "Simpan kode tiket ini untuk referensi:";
+      const code = document.createElement("code");
+      code.textContent = reportId;
+      result.replaceChildren(confirmation, codeLabel, code);
+      if (toast && toastMessage && toastCopy) {
+        toastMessage.textContent = "Aspirasi terkirim. Simpan kode tiketmu.";
+        toastCopy.hidden = false;
+        toastCopy.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(reportId);
+            toastCopy.textContent = "Kode tersalin";
+          } catch {
+            toastCopy.textContent = "Salin kode dari kartu di bawah";
+          }
+        };
+        toast.hidden = false;
+      }
     } catch {
       result.textContent = "Koneksi gagal. Laporan belum dapat dikirim; periksa koneksi lalu coba kembali.";
       if (window.turnstile && widgetId) window.turnstile.reset(widgetId);
