@@ -10,7 +10,7 @@ export async function queueAdminNotification(
 ): Promise<string> {
   const recipients = await activeAdmins(env);
   if (recipients.length === 0) {
-    throw new Error("No active admin with MFA is configured.");
+    throw new Error("No active admin account is configured.");
   }
 
   const now = new Date().toISOString();

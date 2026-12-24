@@ -8,7 +8,7 @@ Portal aspirasi dan pelaporan anonim untuk Himpunan Mahasiswa S1 Sistem Informas
 
 - Formulir laporan anonim dengan kategori, validasi input, Turnstile, dan pembatasan kiriman.
 - Dashboard admin untuk meninjau dan memperbarui status laporan.
-- Akun admin dan superadmin, MFA TOTP wajib, kode pemulihan, dan reset kata sandi melalui email.
+- Akun admin dan superadmin dengan kata sandi kuat serta reset kata sandi melalui email.
 - Notifikasi di dashboard dan email Resend dengan outbox untuk pengiriman yang gagal.
 - Audit log dan pengaturan retensi; penghapusan laporan hanya dilakukan manual.
 
@@ -64,10 +64,10 @@ npm run dev
    Jalankan perintah itu dua kali untuk `BETTER_AUTH_SECRET` dan `ADMIN_SETUP_TOKEN`. Jangan gunakan nilai contoh dari `.env.example` di production. Daftarkan hostname deployment pada Turnstile dan verifikasi alamat `RESEND_FROM`.
 
 3. Deploy dari Vercel. Setelah environment variables berubah, jalankan redeploy agar Function mengambil konfigurasi terbaru.
-4. Buka `/setup` dan buat superadmin pertama. Setelah berhasil, hapus `ADMIN_SETUP_TOKEN` dari Vercel environment lalu redeploy. Login, aktifkan MFA TOTP, dan simpan kode pemulihan secara aman.
+4. Buka `/setup` dan buat superadmin pertama. Setelah berhasil, hapus `ADMIN_SETUP_TOKEN` dari Vercel environment lalu redeploy. Login dengan email dan kata sandi superadmin.
 5. Buat akun admin berikutnya melalui pengaturan superadmin.
 
-Formulir publik baru aktif setelah Turnstile, Resend, dan setidaknya satu admin aktif dengan MFA sudah dikonfigurasi.
+Formulir publik baru aktif setelah Turnstile, Resend, dan setidaknya satu akun admin aktif sudah dikonfigurasi.
 
 ## Migrasi dan operasional
 

@@ -26,9 +26,5 @@ export async function authorizeAdmin(
     return json({ error: "Insufficient permissions." }, 403);
   }
 
-  if (!user.twoFactorEnabled) {
-    return json({ error: "MFA enrollment is required." }, 403);
-  }
-
   return { auth, user };
 }

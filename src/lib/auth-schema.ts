@@ -1,6 +1,5 @@
 import {
   boolean,
-  integer,
   pgTable,
   text,
   timestamp,
@@ -21,7 +20,6 @@ export const user = pgTable("user", {
   banned: boolean("banned").default(false),
   banReason: text("banReason"),
   banExpires: timestampColumn("banExpires"),
-  twoFactorEnabled: boolean("twoFactorEnabled").default(false),
 });
 
 export const session = pgTable("session", {
@@ -65,16 +63,4 @@ export const verification = pgTable("verification", {
   updatedAt: timestampColumn("updatedAt").notNull(),
 });
 
-export const twoFactor = pgTable("twoFactor", {
-  id: text("id").primaryKey(),
-  secret: text("secret").notNull(),
-  backupCodes: text("backupCodes").notNull(),
-  userId: text("userId")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  verified: boolean("verified").default(true),
-  failedVerificationCount: integer("failedVerificationCount").default(0),
-  lockedUntil: timestampColumn("lockedUntil"),
-});
-
-export const authSchema = { user, session, account, verification, twoFactor };
+export const authSchema = { user, session, account, verification };

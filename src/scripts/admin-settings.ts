@@ -13,7 +13,6 @@ interface ManagedUser {
   email: string;
   role: string;
   banned: number | boolean;
-  two_factor_enabled: number | boolean;
   createdAt: string;
 }
 
@@ -102,7 +101,6 @@ async function loadUsers(): Promise<void> {
       email.textContent = user.email;
       identity.append(name, document.createElement("br"), email);
       makeCell(row, user.role === "superadmin" ? "Superadmin" : "Admin");
-      makeCell(row, user.two_factor_enabled ? "Aktif" : "Belum aktif");
       makeCell(row, user.banned ? "Dinonaktifkan" : "Aktif");
 
       const actions = document.createElement("td");
@@ -111,7 +109,6 @@ async function loadUsers(): Promise<void> {
       if (user.role === "admin") {
         actionGroup.append(
           actionButton("Kirim ulang setup", () => manageUser(user, "resend-invite")),
-          actionButton("Reset MFA", () => manageUser(user, "reset-mfa")),
           actionButton(
             user.banned ? "Aktifkan" : "Nonaktifkan",
             () => manageUser(user, user.banned ? "activate" : "deactivate"),
@@ -134,15 +131,13 @@ async function loadUsers(): Promise<void> {
 
 async function manageUser(
   user: ManagedUser,
-  action: "activate" | "deactivate" | "reset-mfa" | "resend-invite",
+  action: "activate" | "deactivate" | "resend-invite",
 ): Promise<void> {
   if (action !== "resend-invite") {
     const prompt =
       action === "deactivate"
         ? `Nonaktifkan akun ${user.email}? Semua sesi aktif akan dicabut.`
-        : action === "activate"
-          ? `Aktifkan kembali akun ${user.email}?`
-          : `Reset MFA ${user.email}? Semua sesi aktif akan dicabut.`;
+        : `Aktifkan kembali akun ${user.email}?`;
     if (!window.confirm(prompt)) return;
   }
 

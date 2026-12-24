@@ -9,11 +9,7 @@ export const ALL: APIRoute = async ({ request }) => {
 
   if (path.startsWith("/api/auth/admin/")) {
     const session = await auth.api.getSession({ headers: request.headers });
-    if (
-      !session ||
-      session.user.role !== "superadmin" ||
-      !session.user.twoFactorEnabled
-    ) {
+    if (!session || session.user.role !== "superadmin") {
       return json({ error: "Superadmin access required." }, 403);
     }
 

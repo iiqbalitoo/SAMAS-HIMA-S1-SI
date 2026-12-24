@@ -13,7 +13,6 @@ const session = await createAuth(appEnv).api.getSession({
 if (!session || !["admin", "superadmin"].includes(session.user.role ?? "")) {
   return Astro.redirect("/admin/login");
 }
-if (!session.user.twoFactorEnabled) return Astro.redirect("/admin/mfa");
 
 const [total, newReports, inProgress, completed, recent] = await Promise.all([
   appEnv.DB.prepare("SELECT COUNT(*)::int AS count FROM reports").first<{ count: number }>(),
@@ -40,7 +39,6 @@ const user: AuthenticatedUser = {
   name: session.user.name,
   email: session.user.email,
   role: session.user.role,
-  twoFactorEnabled: session.user.twoFactorEnabled,
 };
 const statusLabels: Record<string, string> = {
   baru: "Baru",

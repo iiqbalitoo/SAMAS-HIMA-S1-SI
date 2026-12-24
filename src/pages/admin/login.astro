@@ -10,7 +10,7 @@ const session = await createAuth(getAppEnv()).api.getSession({
   headers: Astro.request.headers,
 });
 if (session?.user.role === "admin" || session?.user.role === "superadmin") {
-  return Astro.redirect(session.user.twoFactorEnabled ? "/admin" : "/admin/mfa");
+  return Astro.redirect("/admin");
 }
 ---
 
@@ -21,7 +21,7 @@ if (session?.user.role === "admin" || session?.user.role === "superadmin") {
       <span class="brand-copy"><strong>HIMA SI</strong><small>PORTAL PELAPORAN</small></span>
     </a>
     <h1>Login pengelola</h1>
-    <p>Akses khusus admin dan superadmin. Semua akun wajib mengaktifkan MFA.</p>
+    <p>Akses khusus admin dan superadmin. Masuk dengan email dan kata sandi.</p>
 
     <form id="admin-login-form" method="post" action="/api/auth/sign-in/email">
       <div class="admin-field">
@@ -31,10 +31,6 @@ if (session?.user.role === "admin" || session?.user.role === "superadmin") {
       <div class="admin-field">
         <label for="login-password">Kata sandi</label>
         <input class="admin-input" id="login-password" name="password" type="password" autocomplete="current-password" required />
-      </div>
-      <div class="admin-field" id="totp-field" hidden>
-        <label for="login-totp">Kode autentikator</label>
-        <input class="admin-input" id="login-totp" name="totp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" />
       </div>
       <button class="admin-button" type="submit">Masuk</button>
       <p class="admin-message" id="login-message" role="status" aria-live="polite"></p>

@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { adminAc, userAc } from "better-auth/plugins/admin/access";
-import { admin, twoFactor } from "better-auth/plugins";
+import { admin } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/neon-serverless";
 import { authSchema } from "./auth-schema";
 import { sendEmail } from "./email";
@@ -63,9 +63,6 @@ export function createAuth(env: AppEnv, allowSignUp = false) {
           admin: userAc,
           superadmin: adminAc,
         },
-      }),
-      twoFactor({
-        issuer: "HIMA SI",
       }),
     ],
   });

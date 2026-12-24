@@ -13,14 +13,12 @@ const session = await createAuth(appEnv).api.getSession({
 if (!session || session.user.role !== "superadmin") {
   return Astro.redirect("/admin");
 }
-if (!session.user.twoFactorEnabled) return Astro.redirect("/admin/mfa");
 
 const user: AuthenticatedUser = {
   id: session.user.id,
   name: session.user.name,
   email: session.user.email,
   role: session.user.role,
-  twoFactorEnabled: session.user.twoFactorEnabled,
 };
 ---
 
@@ -86,7 +84,7 @@ const user: AuthenticatedUser = {
       </div>
       <div class="admin-table-wrap">
         <table class="admin-table">
-          <thead><tr><th>Nama / email</th><th>Role</th><th>MFA</th><th>Status</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>Nama / email</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody id="admin-users-body"></tbody>
         </table>
       </div>

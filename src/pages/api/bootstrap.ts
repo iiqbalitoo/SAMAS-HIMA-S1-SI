@@ -115,7 +115,7 @@ export const POST: APIRoute = async ({ request }) => {
       result.user.id,
     );
 
-    return json({ ok: true, message: "Superadmin created. Set up MFA at first login." }, 201);
+    return json({ ok: true, message: "Superadmin created. Remove ADMIN_SETUP_TOKEN, then sign in to the dashboard." }, 201);
   } catch (error) {
     console.error("Initial superadmin bootstrap failed.", {
       reason: error instanceof Error ? error.message : "Unknown error.",

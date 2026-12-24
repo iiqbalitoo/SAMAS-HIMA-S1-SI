@@ -37,5 +37,4 @@ export interface AuthenticatedUser {
   name: string;
   email: string;
   role?: string | null;
-  twoFactorEnabled?: boolean | null;
 }

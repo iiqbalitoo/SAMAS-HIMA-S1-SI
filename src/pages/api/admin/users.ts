@@ -9,7 +9,7 @@ import { z } from "zod";
 const userActionSchema = z
   .object({
     userId: z.string().min(1).max(128),
-    action: z.enum(["activate", "deactivate", "reset-mfa"]),
+    action: z.enum(["activate", "deactivate"]),
   })
   .strict();
 
@@ -26,8 +26,7 @@ export const GET: APIRoute = async ({ request }) => {
   if (authorization instanceof Response) return authorization;
 
   const users = await appEnv.DB.prepare(
-    `SELECT id, name, email, role, COALESCE(banned, FALSE) AS banned,
-            COALESCE("twoFactorEnabled", FALSE) AS two_factor_enabled, "createdAt"
+    `SELECT id, name, email, role, COALESCE(banned, FALSE) AS banned, "createdAt"
      FROM "user"
      WHERE role IN ('admin', 'superadmin')
      ORDER BY role DESC, name ASC`,
@@ -92,7 +91,6 @@ export const POST: APIRoute = async ({ request }) => {
       .first<{ id: string; role: string }>();
     if (!user) return json({ error: "Admin account not found." }, 404);
 
-    const now = new Date().toISOString();
     const statements =
       userAction.data.action === "deactivate"
         ? [
@@ -102,21 +100,14 @@ export const POST: APIRoute = async ({ request }) => {
             ).bind(user.id),
             appEnv.DB.prepare('DELETE FROM "session" WHERE "userId" = ?').bind(user.id),
           ]
-        : userAction.data.action === "activate"
-          ? [
-              appEnv.DB.prepare(
-                `UPDATE "user" SET banned = FALSE, banReason = NULL, banExpires = NULL
-                 WHERE id = ?`,
-              ).bind(user.id),
-            ]
-          : [
-              appEnv.DB.prepare('DELETE FROM "twoFactor" WHERE "userId" = ?').bind(user.id),
-              appEnv.DB.prepare(
-                `UPDATE "user" SET "twoFactorEnabled" = FALSE WHERE id = ?`,
-              ).bind(user.id),
-              appEnv.DB.prepare('DELETE FROM "session" WHERE "userId" = ?').bind(user.id),
-            ];
+        : [
+            appEnv.DB.prepare(
+              `UPDATE "user" SET banned = FALSE, banReason = NULL, banExpires = NULL
+               WHERE id = ?`,
+            ).bind(user.id),
+          ];
 
+    const now = new Date().toISOString();
     statements.push(
       appEnv.DB.prepare(
         `INSERT INTO audit_log

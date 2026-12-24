@@ -40,7 +40,7 @@ form?.addEventListener("submit", async (event) => {
       throw new Error(payload.message ?? payload.error ?? "Kata sandi tidak dapat diubah.");
     }
     message.dataset.kind = "success";
-    message.textContent = "Kata sandi berhasil diubah. Silakan login dan aktifkan MFA.";
+    message.textContent = "Kata sandi berhasil diubah. Silakan login kembali.";
     form.reset();
   } catch (error) {
     message.dataset.kind = "error";

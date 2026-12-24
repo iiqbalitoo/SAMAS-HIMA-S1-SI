@@ -5,8 +5,8 @@ Panduan ini menjelaskan setup pertama kali dari awal sampai admin bisa masuk dan
 ## Ringkasnya: siapa melakukan apa?
 
 - **Superadmin pertama** dibuat satu kali lewat `/setup`. Ia mengelola akun admin dan pengaturan sistem.
-- **Admin** dibuat oleh superadmin lewat `/admin/settings`. Admin menerima email untuk membuat kata sandi, lalu mengaktifkan MFA. Admin dapat mengelola laporan, tetapi tidak dapat mengelola akun admin.
-- **Semua akun pengelola** wajib mengaktifkan MFA (kode autentikator dua faktor) sebelum dashboard dapat digunakan.
+- **Admin** dibuat oleh superadmin lewat `/admin/settings`. Admin menerima email untuk membuat kata sandi. Admin dapat mengelola laporan, tetapi tidak dapat mengelola akun admin.
+- **MFA tidak digunakan** pada versi ini. Karena itu, setiap akun pengelola wajib memakai kata sandi unik minimal 14 karakter dan menyimpannya dengan aman.
 
 ## Yang perlu disiapkan
 
@@ -16,7 +16,7 @@ Siapkan:
 2. Domain HTTPS yang akan dipakai, misalnya `https://samas.my.id`.
 3. Node.js versi 22.19 atau lebih baru jika menjalankan migrasi dari komputer sendiri.
 4. Untuk mengundang admin melalui email: akun **Resend**, API key, dan alamat pengirim yang sudah diverifikasi.
-5. Aplikasi autentikator TOTP di ponsel, seperti aplikasi authenticator yang mendukung kode 6 digit.
+5. Password manager untuk membuat dan menyimpan kata sandi yang unik.
 
 > Pastikan project Vercel aktif dan mempunyai deployment Production. Jika project sedang paused, halaman setup dan login tidak akan berfungsi. Mengaktifkannya kembali mungkin berdampak pada tagihan Vercel.
 
@@ -94,21 +94,15 @@ Segera setelah pesan berhasil muncul:
 
 Jangan menghapus `BETTER_AUTH_SECRET` atau `DATABASE_URL`. Jangan membagikan token setup. Token setup hanya untuk bootstrap pertama, bukan untuk login.
 
-### 7. Login superadmin dan aktifkan MFA
+### 7. Login superadmin
 
 1. Buka `https://samas.my.id/admin/login`.
 2. Masuk menggunakan email dan kata sandi superadmin yang baru dibuat.
-3. Jika diminta, buka `/admin/mfa` dan masukkan kembali kata sandi untuk memulai penyiapan.
-4. Masukkan akun HIMA SI ke aplikasi autentikator menggunakan secret TOTP yang ditampilkan. Jangan kirim atau bagikan secret tersebut.
-5. **Simpan kode pemulihan** yang ditampilkan di tempat aman. Kode hanya ditampilkan saat penyiapan MFA; setelah meninggalkan halaman, kode tidak ditampilkan kembali.
-6. Masukkan kode autentikator 6 digit, lalu tekan **Verifikasi dan aktifkan MFA**.
-7. Setelah berhasil, dashboard superadmin tersedia di `/admin`; pengelolaan akun tersedia di `/admin/settings`.
-
-Jika **admin** kehilangan ponsel atau kode pemulihan, superadmin dapat memilih **Reset MFA** untuk akun admin itu di `/admin/settings`; admin harus menyiapkan MFA kembali saat login. Jika **superadmin** kehilangan akses MFA, fitur reset akun admin tidak dapat digunakan untuk akun superadmin. Jangan mengubah tabel database secara langsung; minta pengelola sistem menangani pemulihan dengan aman.
+3. Dashboard superadmin tersedia di `/admin`; pengelolaan akun tersedia di `/admin/settings`.
 
 ## Bagian C — Buat akun admin tambahan
 
-Lakukan bagian ini saat sudah login sebagai superadmin dan MFA superadmin sudah aktif.
+Lakukan bagian ini saat sudah login sebagai superadmin.
 
 ### 8. Buat undangan admin
 
@@ -126,8 +120,7 @@ Kirim instruksi berikut kepada admin yang diundang:
 1. Buka email setup dari SAMAS dan ikuti tautannya.
 2. Atur kata sandi baru yang unik, minimal **14 karakter**, lalu simpan dengan aman.
 3. Buka `https://samas.my.id/admin/login` dan masuk dengan alamat email serta kata sandi baru.
-4. Ikuti halaman MFA: konfirmasi kata sandi, tambahkan akun ke aplikasi autentikator, simpan kode pemulihan, lalu verifikasi kode 6 digit.
-5. Setelah MFA aktif, dashboard pengelolaan laporan tersedia di `/admin`.
+4. Dashboard pengelolaan laporan tersedia di `/admin`.
 
 Tautan setup/reset bersifat pribadi. Jangan teruskan ke orang lain. Jika tautan tidak berlaku lagi, minta superadmin menekan **Kirim ulang setup**.
 
@@ -161,15 +154,14 @@ Buka `http://localhost:4321/setup`. Buat superadmin lokal hanya jika database de
 | “Invalid setup token” | Pastikan token yang dimasukkan sama persis dengan nilai `ADMIN_SETUP_TOKEN` pada deployment Production yang sedang aktif; perhatikan spasi dan jangan gunakan token Preview. |
 | Setup gagal dan menyebut lock tetap tertutup | Jangan kirim ulang form, ubah `bootstrap_state`, atau membuka bootstrap sendiri. Lock satu kali mungkin sudah diklaim. Periksa runtime logs dan minta pemelihara sistem menangani pemulihan dengan aman. |
 | Email undangan tidak datang | Pastikan `RESEND_API_KEY` aktif, `RESEND_FROM` telah diverifikasi, cek spam dan status layanan email. Setelah dibetulkan dan redeploy, gunakan **Kirim ulang setup** di `/admin/settings`. |
-| Admin belum bisa masuk dashboard | Pastikan admin memakai link setup terbaru, kata sandinya sudah ditetapkan, dan MFA sudah diaktifkan. Akun pengelola tanpa MFA akan diarahkan ke `/admin/mfa`. |
-| Kode MFA ditolak | Pastikan aplikasi autentikator menampilkan kode terbaru 6 digit dan waktu ponsel disetel otomatis. Jangan kirim kode atau secret MFA melalui chat. |
-| Form laporan publik masih terkunci | Form laporan publik membutuhkan `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, konfigurasi email Resend, dan setidaknya satu admin aktif dengan MFA. Setelah environment variables diubah, redeploy. |
+| Admin belum bisa masuk dashboard | Pastikan admin memakai link setup terbaru, kata sandinya sudah ditetapkan, akun tidak dinonaktifkan, dan role akun benar. |
+| Form laporan publik masih terkunci | Form laporan publik membutuhkan `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, konfigurasi email Resend, dan setidaknya satu akun admin aktif. Setelah environment variables diubah, redeploy. |
 
 ## Hal yang jangan dilakukan
 
-- Jangan mengirim secret, connection string, token setup, kata sandi, kode MFA, atau kode pemulihan melalui chat.
+- Jangan mengirim secret, connection string, token setup, atau kata sandi melalui chat.
 - Jangan menaruh secret di kode, screenshot, atau repository.
 - Jangan membuat akun admin/superadmin langsung melalui SQL atau mengubah status bootstrap secara manual.
 - Jangan menjalankan bootstrap ulang pada database yang sudah pernah dipakai.
-- Jangan menonaktifkan MFA untuk mempermudah login.
+- Batasi akses ke akun pengelola dan gunakan kata sandi berbeda untuk setiap akun.
 - Perubahan environment variables Vercel baru dipakai deployment setelah redeploy.
