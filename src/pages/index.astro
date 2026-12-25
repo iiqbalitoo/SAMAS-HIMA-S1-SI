@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/samas-home.css";
 import { getAppEnv } from "../lib/app-env";
 
 export const prerender = false;
@@ -10,6 +11,33 @@ const reportTypes = [
   { id: "layanan", label: "Pelayanan atau kegiatan HIMA SI" },
   { id: "kekerasan", label: "Perundungan atau kekerasan" },
   { id: "lainnya", label: "Lainnya" },
+];
+
+const ticketSteps = [
+  {
+    key: "baru",
+    short: "Dikirim",
+    route: "Dikirim",
+    description: "Suaramu sudah masuk.",
+  },
+  {
+    key: "ditinjau",
+    short: "Ditinjau",
+    route: "Ditinjau",
+    description: "Pengelola sedang membaca.",
+  },
+  {
+    key: "ditindaklanjuti",
+    short: "Ditindak\u00ADlanjuti",
+    route: "Ditindak\u00ADlanjuti",
+    description: "Sedang diurus.",
+  },
+  {
+    key: "selesai",
+    short: "Selesai",
+    route: "Selesai",
+    description: "Kapalmu sudah berlabuh.",
+  },
 ];
 
 const appEnv = getAppEnv();
@@ -38,192 +66,296 @@ const formNotice = !databaseReady
     ? "Pengiriman belum tersedia. Verifikasi keamanan belum dikonfigurasi."
     : activeAdminCount === 0
       ? "Pengiriman belum tersedia. Belum ada akun pengelola aktif."
-      : "Jangan sertakan nama, nomor kontak, kata sandi, OTP, atau data pribadi yang tidak diperlukan.";
+      : "Jangan tulis nama, nomor kontak, kata sandi, OTP, atau data pribadi yang tidak perlu.";
 ---
 
 <BaseLayout
   title="SAMAS — Sistem Aspirasi Mahasiswa HIMA SI"
   description="Suarakan aspirasi mahasiswa dengan nyaman melalui SAMAS, kanal laporan HIMA SI yang aman, anonim, dan mudah dipantau."
-  bodyClass="page-frame"
+  bodyClass="samas-home"
 >
   <a class="skip-link" href="#utama">Lewati ke konten utama</a>
-  <header class="site-header" id="top">
-    <nav class="nav container" aria-label="Navigasi utama">
-      <a class="brand" href="#beranda" aria-label="SAMAS, kembali ke beranda">
-        <img class="brand-logo" src="/samas-logo.svg" alt="" width="32" height="32" />
-        <span class="brand-copy">
-          <strong>SAMAS</strong>
-          <small>HIMA S1 Sistem Informasi</small>
-        </span>
+
+  <header class="site-head" id="top">
+    <div class="wrap">
+      <a class="logo" href="#top" aria-label="SAMAS, kembali ke atas">
+        <img src="/samas-logo.svg" alt="" width="32" height="32" />
+        <span>SAMAS</span>
       </a>
-      <div class="nav-links">
+      <nav class="site-nav" aria-label="Navigasi utama">
         <a href="#alur">Alur</a>
         <a href="#lacak">Lacak Tiket</a>
-      </div>
-      <div class="nav-actions">
-        <a class="button button-primary nav-cta" href="#kirim">Kirim Suara</a>
-        <button
-          class="mobile-nav-toggle"
-          id="mobile-nav-toggle"
-          type="button"
-          aria-label="Buka navigasi"
-          aria-expanded="false"
-          aria-controls="mobile-nav-panel"
-        >≡</button>
-      </div>
-    </nav>
-      <nav class="mobile-nav-panel container" id="mobile-nav-panel" aria-label="Navigasi seluler" hidden>
-        <a href="#alur">Alur</a>
-        <a href="#lacak">Lacak Tiket</a>
-        <a href="/admin/login">Login pengelola</a>
       </nav>
+      <a class="btn btn-head" href="#kirim">Kirim Suara</a>
+    </div>
   </header>
 
-  <main id="utama">
-    <section class="hero" id="beranda" aria-labelledby="hero-title">
-      <span class="hero-cloud hero-cloud-one" aria-hidden="true"></span>
-      <span class="hero-cloud hero-cloud-two" aria-hidden="true"></span>
-      <span class="hero-cloud hero-cloud-three" aria-hidden="true"></span>
-      <svg class="hero-sun" viewBox="0 0 60 60" aria-hidden="true">
-        <circle cx="30" cy="30" r="24" fill="#fff" />
-        <circle class="pupil" cx="22" cy="26" r="3" fill="#0b1b3b" />
-        <circle class="pupil" cx="38" cy="26" r="3" fill="#0b1b3b" />
-        <path d="M20 35q10 10 20 0" fill="none" stroke="#0b1b3b" stroke-width="4" stroke-linecap="round" />
-      </svg>
-      <div class="hero-copy">
-        <h1 id="hero-title">Ada yang janggal di prodi?</h1>
-        <p class="hero-description">Sampaikan. Boleh anonim.</p>
-        <form class="hero-quick-form" id="quick-report">
-          <svg id="quick-plane" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
-          <label class="visually-hidden" for="quick-summary">Ringkasan singkat aspirasi</label>
-          <input id="quick-summary" type="text" maxlength="80" placeholder="Tulis keluhan singkat..." />
-          <button class="button button-primary" type="submit" aria-controls="report-form">Lanjut</button>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap top">
+      <h1 id="hero-title">Ada yang janggal di prodi?</h1>
+      <div class="hero-side">
+        <p class="lead">
+          Lempar isunya, boleh anonim. Simpan kode tiketnya, lalu pantau sampai
+          selesai.
+        </p>
+        <form id="quick" novalidate>
+          <label class="visually-hidden" for="qtext">Keluhan singkat</label>
+          <input
+            id="qtext"
+            name="quick"
+            type="text"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="Tulis keluhan singkat"
+          />
+          <button class="btn" type="submit">Lanjut</button>
         </form>
-        <p class="quick-report-message visually-hidden" id="quick-report-message" aria-live="polite"></p>
-        <p class="hero-tagline" id="alur">Sampaikan isu, pantau sampai tuntas.</p>
+        <p class="visually-hidden" id="quick-msg" aria-live="polite"></p>
       </div>
+    </div>
 
-      <p class="sea-hint">Ketuk lautnya, ada ikan</p>
-      <button class="hero-sea" type="button" aria-label="Ketuk laut untuk melihat ikan berenang">
-        <span class="hero-wave hero-wave-back"></span>
-        <span class="hero-wave hero-wave-mid"></span>
-        <svg class="hero-boat hero-boat-small" viewBox="0 0 80 62"><path fill="#fff" d="M39 4v38H12z"/><path fill="#e0f2fe" d="M43 14l22 28H43z"/><path fill="#0b1b3b" d="M4 46h72L64 60H18z"/></svg>
-        <svg class="hero-boat hero-boat-large" viewBox="0 0 80 62"><path fill="#fff" d="M39 4v38H12z"/><path fill="#e0f2fe" d="M43 14l22 28H43z"/><path fill="#0b1b3b" d="M4 46h72L64 60H18z"/></svg>
-        <svg class="hero-boat hero-canoe" viewBox="0 0 96 64"><path fill="#0b1b3b" d="M5 42c14 4 25 5 43 5s29-1 43-5c-5 12-15 18-23 18H28C20 60 10 54 5 42Z"/><path fill="#e0f2fe" d="M21 48c9 2 17 2 27 2s18 0 27-2l-5 7H26z"/><circle cx="48" cy="21" r="5" fill="#fff"/><path d="M48 27v13m-10-6 10-4 10 4m-22-9 24 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="hero-wave hero-wave-front"></span>
+    <div class="chart" id="alur">
+      <h2>Perjalanan tiketmu</h2>
+      <ol class="stops wrap" id="stops">
+        {ticketSteps.map((step, index) => (
+          <li data-step={index}>
+            <b>{step.short}</b>
+            <span>{step.description}</span>
+          </li>
+        ))}
+      </ol>
+      <button
+        class="water"
+        id="water"
+        type="button"
+        aria-label="Ketuk laut untuk melihat ikan berenang"
+      >
+        <span class="water-stage wrap">
+          <span class="water-inner">
+            <i class="lane" aria-hidden="true"></i>
+            <span id="buoys" aria-hidden="true">
+              {ticketSteps.map((_, index) => (
+                <i class="buoy" style={`left:${12.5 + index * 25}%`}></i>
+              ))}
+            </span>
+            <span id="boat" aria-hidden="true">
+              <svg viewBox="0 0 80 62">
+                <path fill="#fff" d="M39 4v38H12z"></path>
+                <path fill="#FFC233" d="M43 14l22 28H43z"></path>
+                <path fill="#0B1B3B" d="M4 46h72L64 60H18z"></path>
+              </svg>
+              <span id="boatCode">Kapalmu</span>
+            </span>
+          </span>
+        </span>
       </button>
+      <p id="peek" aria-live="polite">
+        Kirim suara atau lacak kode tiket, nanti kapalnya berlayar ke posisinya.
+      </p>
+    </div>
+  </section>
+
+  <main class="wrap home-main" id="utama">
+    <section class="paper" id="kirim" aria-labelledby="form-title">
+      <form
+        id="report-form"
+        novalidate
+        aria-describedby="form-notice"
+        data-sitekey={appEnv.TURNSTILE_SITE_KEY ?? ""}
+      >
+        <fieldset class="form-fields" disabled={!formReady}>
+          <h2 id="form-title">Kirim Suara Baru</h2>
+          <p class="note form-notice" id="form-notice" data-ready={formReady}>
+            {formNotice}
+          </p>
+
+          <label class="switch" for="anonymous-switch">
+            <span>
+              Mode Anonim
+              <small id="anonText">Identitas tidak diminta</small>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              id="anonymous-switch"
+              name="anonymous"
+              checked
+            />
+          </label>
+
+          <div class="id-fields" id="idWrap" hidden>
+            <label for="report-name">
+              <span>Nama / NIM <span class="optional">(opsional)</span></span>
+              <input
+                id="report-name"
+                class="in"
+                name="name"
+                type="text"
+                maxlength="100"
+                autocomplete="name"
+                placeholder="Nama atau NIM"
+              />
+            </label>
+            <label for="report-contact">
+              <span>Kontak <span class="optional">(opsional)</span></span>
+              <input
+                id="report-contact"
+                class="in"
+                name="contact"
+                type="text"
+                maxlength="100"
+                autocomplete="email"
+                placeholder="WA atau email"
+              />
+            </label>
+          </div>
+
+          <fieldset class="category-set">
+            <legend id="category-legend">Kategori</legend>
+            <select
+              id="report-type"
+              class="in category-select"
+              name="categoryId"
+              required
+            >
+              <option value="" selected>Pilih kategori</option>
+              {reportTypes.map((type) => (
+                <option value={type.id}>{type.label}</option>
+              ))}
+            </select>
+            <div
+              class="chips"
+              id="report-category-chips"
+              role="group"
+              aria-labelledby="category-legend"
+              aria-describedby="category-error"
+              hidden
+            ></div>
+            <p
+              class="field-error"
+              id="category-error"
+              aria-live="polite"
+              hidden
+            ></p>
+          </fieldset>
+
+          <label class="field" for="report-summary">
+            Judul Aspirasi
+            <input
+              id="report-summary"
+              class="in"
+              name="title"
+              type="text"
+              minlength="5"
+              maxlength="100"
+              required
+              placeholder="Ringkas inti aspirasimu"
+            />
+          </label>
+
+          <label class="field" for="report-detail">
+            Cerita singkatnya
+            <textarea
+              id="report-detail"
+              class="in"
+              name="details"
+              rows="5"
+              minlength="20"
+              maxlength="3000"
+              required
+              aria-describedby="detail-count"
+              placeholder="Apa yang terjadi, di mana, sejak kapan?"
+            ></textarea>
+            <span class="note field-count" id="detail-count">
+              0/3000, minimal 20 karakter
+            </span>
+          </label>
+
+          {formReady && <div id="turnstile-widget" class="turnstile-widget"></div>}
+
+          <p id="err" role="alert"></p>
+          <button
+            class="btn btn-submit"
+            type="submit"
+            data-label={formReady ? "Lempar ke Papan →" : undefined}
+            disabled
+          >
+            {formReady ? "Lempar ke Papan →" : "Pengiriman belum tersedia"}
+          </button>
+          <p class="note">
+            Sistem tidak menyimpan alamat IP pelapor, tetapi layanan hosting
+            memproses metadata koneksi untuk mencegah spam. Laporan disimpan
+            sampai dihapus manual oleh pengelola.
+          </p>
+        </fieldset>
+      </form>
+
+      <div
+        class="submission-result"
+        id="submission-result"
+        aria-live="polite"
+        hidden
+      ></div>
     </section>
 
-    <section class="workspace-section" aria-label="Formulir pengiriman dan lacak tiket">
-      <div class="container workspace-grid">
-        <aside class="form-column">
-          <section class="report-card" id="kirim" aria-labelledby="form-title">
-            <header class="form-heading">
-              <h2 id="form-title">Kirim Suara Baru</h2>
-            </header>
-            <div class="form-alert" role="status" id="form-notice" aria-live="polite">
-              <span class="alert-icon" aria-hidden="true">i</span>
-              <p>{formNotice}</p>
-            </div>
-
-            <div class="anonymous-mode">
-              <span>Mode Anonim<small>Identitas tidak diminta</small></span>
-              <button class="anonymous-switch active" type="button" aria-pressed="true" aria-label="Mode anonim aktif"><span></span></button>
-            </div>
-
-            <div class="identity-fields" hidden>
-              <label for="report-name">Nama <span aria-hidden="true">(opsional)</span></label>
-              <input id="report-name" name="name" type="text" maxlength="100" placeholder="Nama lengkap" />
-              <label for="report-contact">Kontak <span aria-hidden="true">(opsional)</span></label>
-              <input id="report-contact" name="contact" type="text" maxlength="100" placeholder="WA atau email" />
-            </div>
-
-            <form id="report-form" aria-describedby="form-notice" data-sitekey={appEnv.TURNSTILE_SITE_KEY ?? ""}>
-              <fieldset disabled={!formReady}>
-                <label for="report-type" id="report-type-label">
-                  Kategori
-                  <span class="visually-hidden" id="category-required-hint">Wajib dipilih.</span>
-                </label>
-                <div
-                  class="report-category-chips"
-                  id="report-category-chips"
-                  role="group"
-                  aria-labelledby="report-type-label"
-                  aria-describedby="category-required-hint category-error"
-                  hidden
-                ></div>
-                <p class="field-error" id="category-error" aria-live="polite" hidden></p>
-                <select id="report-type" name="categoryId" required>
-                  <option value="" selected>Pilih kategori</option>
-                  {reportTypes.map((type) => <option value={type.id}>{type.label}</option>)}
-                </select>
-
-                <label for="report-summary">Judul Aspirasi <span aria-hidden="true">*</span></label>
-                <input id="report-summary" name="title" type="text" minlength="5" maxlength="100" placeholder="Ringkas inti aspirasimu" required />
-
-                <label for="report-detail">Cerita singkatnya <span aria-hidden="true">*</span></label>
-                <textarea id="report-detail" name="details" rows="3" minlength="20" maxlength="3000" placeholder="Mata kuliah atau ruang mana, sejak kapan?" required aria-describedby="detail-hint"></textarea>
-                <p class="field-hint" id="detail-hint">20–3.000 karakter. Hindari menyertakan informasi pribadi.</p>
-
-                {formReady && <div id="turnstile-widget" class="turnstile-widget"></div>}
-                <button class="button button-primary button-submit" type="submit" disabled>
-                  {formReady ? "Lempar ke Papan" : "Pengiriman belum tersedia"} <span aria-hidden="true">→</span>
-                </button>
-              </fieldset>
-            </form>
-            <p class="form-footnote" id="submission-result" aria-live="polite">
-              Sistem tidak menyimpan alamat IP pelapor. Platform hosting memproses metadata koneksi untuk proteksi spam. Laporan disimpan sampai dihapus manual oleh pengelola.
-            </p>
-          </section>
-          <section class="tracking-card" id="lacak" aria-labelledby="tracking-title">
-            <h2 id="tracking-title">Lacak Tiket</h2>
-            <p id="tracking-help">Masukkan kode tiket dari konfirmasi pengiriman untuk melihat status terakhir.</p>
-            <form id="ticket-tracking-form">
-              <label class="visually-hidden" for="tracking-code">Kode tiket</label>
-              <input id="tracking-code" name="code" type="text" maxlength="36" autocomplete="off" placeholder="Tempel kode tiket" required />
-              <button class="button button-primary" type="submit">Lacak</button>
-            </form>
-            <div class="tracking-result" id="tracking-result" aria-live="polite"></div>
-            <small>Jaga kerahasiaan kode tiket. Halaman ini hanya menampilkan status, bukan isi laporan.</small>
-          </section>
-          <p class="security-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Isi laporan tetap bisa memuat petunjuk identitas. Bagikan hanya informasi yang relevan.</p>
-        </aside>
-      </div>
+    <section id="lacak" aria-labelledby="tracking-title">
+      <h2 id="tracking-title">Lacak Tiket</h2>
+      <p class="note">
+        Masukkan kode dari pesan konfirmasi. Rahasiakan kodenya. Yang tampil
+        hanya status, bukan isi laporan.
+      </p>
+      <form id="trackForm" novalidate>
+        <label class="visually-hidden" for="code">Kode tiket</label>
+        <input
+          id="code"
+          class="in"
+          name="code"
+          type="text"
+          maxlength="36"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="Kode tiket"
+          required
+        />
+        <button class="btn" type="submit">Lacak</button>
+      </form>
+      <div id="result" aria-live="polite"></div>
+      <ol class="route" id="route" aria-label="Tahapan tiket" hidden>
+        {ticketSteps.map((step) => (
+          <li data-route-step={step.key}>{step.route}</li>
+        ))}
+      </ol>
     </section>
-
   </main>
 
-  <footer class="site-footer camo">
-    <div class="container footer-inner">
-      <a class="brand footer-brand" href="#beranda" aria-label="SAMAS, kembali ke beranda">
-        <img class="brand-logo" src="/samas-logo.svg" alt="" width="40" height="40" />
-        <span class="brand-copy"><strong>SAMAS</strong><small>samas.my.id · Sistem Aspirasi Mahasiswa</small></span>
-      </a>
-      <nav class="footer-links" aria-label="Navigasi footer"><a href="#alur">Alur</a><a href="#lacak">Lacak tiket</a><a href="#kirim">Kirim Suara</a><a href="/admin/login">Login pengelola</a></nav>
-      <a class="back-to-top" href="#beranda">Kembali ke atas ↑</a>
-      <span class="footer-copy">© {new Date().getFullYear()} SAMAS · HIMA S1 Sistem Informasi <span class="footer-credit">by <strong>iqb</strong></span></span>
+  <footer>
+    <div class="wrap">
+      <div class="footer-copy">
+        <a class="footer-logo" href="#top" aria-label="SAMAS, kembali ke atas">
+          <img src="/samas-logo.svg" alt="" width="28" height="28" />
+          <strong>SAMAS</strong>
+        </a>
+        <p>
+          © {new Date().getFullYear()} SAMAS · HIMA S1 Sistem Informasi, by
+          <strong>iqb</strong>.
+        </p>
+      </div>
+      <nav class="footer-nav" aria-label="Navigasi footer">
+        <a href="#alur">Alur</a>
+        <a href="#lacak">Lacak Tiket</a>
+        <a href="#kirim">Kirim Suara</a>
+        <a href="/admin/login">Login pengelola</a>
+        <a href="#top">Kembali ke atas ↑</a>
+      </nav>
     </div>
   </footer>
 
-  <div class="app-toast" id="app-toast" role="status" aria-live="polite" aria-atomic="true" hidden>
-    <span id="app-toast-message"></span>
-    <button class="toast-copy" id="toast-copy" type="button" hidden>Salin kode tiket</button>
-    <button class="toast-dismiss" id="toast-dismiss" type="button" aria-label="Tutup notifikasi">×</button>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span id="toastText"></span>
+    <button id="copy" type="button">Salin</button>
+    <button id="toastClose" type="button" aria-label="Tutup notifikasi">×</button>
   </div>
-
-  <dialog class="ticket-dialog" id="ticket-dialog" aria-labelledby="dialog-title">
-    <form method="dialog"><button class="dialog-close" aria-label="Tutup detail tiket">×</button></form>
-    <p class="eyebrow" id="dialog-code">TIKET</p>
-    <h2 id="dialog-title"></h2>
-    <div class="dialog-meta"><span id="dialog-category"></span></div>
-    <p id="dialog-detail"></p>
-    <ol class="dialog-timeline">
-      <li data-ticket-step="0">Dikirim</li>
-      <li data-ticket-step="1">Ditinjau</li>
-      <li data-ticket-step="2">Ditindaklanjuti</li>
-      <li data-ticket-step="3">Selesai</li>
-    </ol>
-  </dialog>
 
   <script>
     import "../scripts/home-interactions";
