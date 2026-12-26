@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { getAppEnv } from "../../lib/app-env";
 import { createAuth } from "../../lib/auth";
 import { writeAudit } from "../../lib/db";
-import { json, sameOrigin } from "../../lib/security";
+import { consumeSubmissionLimit, getClientIp, json, sameOrigin } from "../../lib/security";
 import { z } from "zod";
 
 const bootstrapSchema = z
@@ -19,6 +19,18 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!sameOrigin(request, appEnv.APP_BASE_URL)) {
     return json({ error: "Invalid request origin." }, 403);
+  }
+
+  const ipAddress = getClientIp(request);
+  if (!ipAddress) {
+    return json({ error: "Request could not be verified." }, 400);
+  }
+  if (!(await consumeSubmissionLimit(appEnv, ipAddress))) {
+    return json(
+      { error: "Terlalu banyak percobaan setup. Coba lagi dalam beberapa saat." },
+      429,
+      { "Retry-After": "60" },
+    );
   }
 
   if (!appEnv.ADMIN_SETUP_TOKEN) {

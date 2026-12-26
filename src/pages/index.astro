@@ -135,7 +135,7 @@ const formNotice = !databaseReady
             <i class="lane" aria-hidden="true"></i>
             <span id="buoys" aria-hidden="true">
               {ticketSteps.map((_, index) => (
-                <i class="buoy" style={`left:${12.5 + index * 25}%`}></i>
+                <i class="buoy" data-left={12.5 + index * 25} aria-hidden="true"></i>
               ))}
             </span>
             <span id="boat" aria-hidden="true">

@@ -14,6 +14,12 @@ const quickMessage = document.querySelector<HTMLElement>("#quick-msg");
 const reportSummary =
   document.querySelector<HTMLInputElement>("#report-summary");
 
+// Posisi tiang air (buoy) diatur via JS agar tidak perlu inline style (CSP).
+for (const buoy of document.querySelectorAll<HTMLElement>(".buoy")) {
+  const left = buoy.dataset.left;
+  if (left) buoy.style.left = `${left}%`;
+}
+
 quickForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   const summary = quickInput?.value.trim() ?? "";
