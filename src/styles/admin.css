@@ -70,8 +70,8 @@
 .admin-login-card .brand { margin-bottom: 20px; }
 .admin-code-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: #f5f5f7; font-family: var(--font-mono); font-size: 12px; }
 .admin-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 0; padding-top: 14px; color: var(--muted); font-size: 11px; }
-.admin-footer-credit { color: var(--ink); font-family: var(--font-mono); font-weight: 600; }
-.admin-footer-credit strong { font-weight: 800; }
+.admin-footer-credit { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-family: var(--font-mono); font-weight: 600; white-space: nowrap; }
+.admin-footer-credit img { display: block; width: auto; height: 1.75em; object-fit: contain; }
 .admin-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; color: var(--blue); background: transparent; font: inherit; font-size: 12px; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .admin-link:hover { color: var(--blue-hover); }
 

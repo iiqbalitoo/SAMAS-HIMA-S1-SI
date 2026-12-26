@@ -726,13 +726,28 @@ body.samas-home {
   gap: 0.55rem;
   min-width: 0;
   max-width: 34rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
 }
 .samas-home .footer-copy p {
   color: rgba(255, 255, 255, 0.82);
   font-size: 0.82rem;
   line-height: 1.5;
 }
-.samas-home .footer-copy strong { color: #fff; }
+.samas-home .footer-iqb {
+  white-space: nowrap;
+}
+.samas-home .footer-iqb img {
+  display: inline-block;
+  width: auto;
+  height: 1.5em;
+  margin-left: 0.1em;
+  vertical-align: -0.36em;
+  object-fit: contain;
+}
 .samas-home .footer-logo {
   display: inline-flex;
   align-items: center;
